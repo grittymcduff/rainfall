@@ -1,0 +1,9 @@
+*.py text eol=lf
+*.in text eol=lf
+*.js text eol=lf
+*.md text eol=lf
+Rainfall-Resonance.html binary
+*.webp binary
+*.pcm binary
+*.mp3 binary
+*.mp4 binary

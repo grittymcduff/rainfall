@@ -1,0 +1,76 @@
+# Rainfall · Resonance
+
+A standalone browser fighter with ten playable characters, four arenas, arcade progression and stereo sound. Play with a keyboard, touchscreen or standard gamepad.
+
+**[Download the game](Rainfall-Resonance.html)** · **[Watch gameplay with sound](preview/Resonance-gameplay.mp4)**
+
+On GitHub, open the game file and choose **Download raw file**. Open the downloaded HTML in your browser. Start with Practice for unlimited Super and Ascension charge.
+
+![Rainfall fighter selection](preview/roster.png)
+
+## Build from source
+
+Build with Python 3.9 or newer using `python3 build.py`. Open Rainfall-Resonance.html in a modern browser. The single file includes the game art, sound bank and stereo scores. For a stable origin, run `python3 -m http.server 3000` and open http://localhost:3000/Rainfall-Resonance.html. For phones, open the game as a webpage in a current browser. Standard gamepads generally need HTTPS or localhost.
+
+## Controls
+
+| Action | Keyboard | Standard gamepad | Touch |
+|---|---|---|---|
+| Move | A / D or arrows | Left stick or D-pad | Arrows |
+| Jump | W or up | Y | Jump |
+| Dash | S, Shift or double-tap | RB | Dash |
+| Strike | J or Space | A | Strike |
+| Low | K | X | Low |
+| High kick | L | B | High |
+| Guard or parry | U | LB | Guard |
+| Super | N | RT | Super |
+| Ascension | I | Right stick click (R3) | Ascend |
+| Move list | M | View | Moves |
+| Pause | P or Escape | Start | Pause |
+| Reset practice | R | LT | Reset |
+
+Press a controller button to connect. LB and RB select a mode, left and right cycle fighters, A confirms and B goes back. X toggles an unlocked alternate color. In practice use D-pad down to change arena. While paused A resumes, B quits, X toggles music and Y toggles reduced motion. Losing the active pad pauses a match.
+
+Tap left, right, right then K + L for Tempest. Tap right, left, right then K + J for Undertow. Press the pair within 150 ms, or slide your thumb between adjacent attack buttons. Try J J L J L for Skyfall. Tap each button near the previous impact.
+
+## Two meters
+
+Super starts each round at 25%. Deal damage, take damage or parry to build it. Ascension starts each match empty. Land ordinary attacks, command combos or perfect parries to build it. It carries between rounds. Supers and taking damage give no Ascension. A perfect parry is worth 23% or 32% for Bodhi. A typical full Tempest earns about 45%. At 100%, approach your opponent, release guard and trigger Ascension while grounded. It spends the charge even if blocked or missed. One attempt per match. Practice gives both meters unlimited charge.
+
+| Fighter | Super | Ascension |
+|---|---|---|
+| Gale | Jet Stream | Eye of the Storm |
+| Cinder | Flashover | Inferno |
+| Vesper | Afterimage | Star Fracture |
+| Titan | Fault Line | Earthshatter |
+| Relay | Short Circuit | Grid Failure |
+| Bodhi | Bell Strike | Golden Lotus |
+| Rime | Whiteout | Absolute Zero |
+| Ronin | Red Moon | Scarlet Eclipse |
+| Sol | Sunburst | Solar Flare |
+| Abyss | Riptide | Event Horizon |
+
+Arcade is best of three rounds. Each hero faces three rivals and their Echo. Win the ladder to unlock an alternate color. Progress uses browser storage under rainfall-ascension-v1. On first load the game reads any accessible rainfall-circuit-v1 progress at the same origin. Existing runs use the new opponent routes. Browser storage restrictions and file moves can prevent save migration.
+
+## Source and verification
+
+Edit game.html.in and rebuild. Install Python Playwright and Chromium for testing. Scripts expect /usr/bin/chromium. The additional preview script requires FFmpeg.
+
+- verify.py checks keyboard mapping, ten Supers, ten Ascensions and charge persistence.
+- timing.py checks hit counts, parries, spacing and command timing.
+- test.py exercises the arcade ladder, save and retry, settings and other modes.
+- devices.py uses simulated standard gamepad input and four emulated phone sizes.
+- balance.py runs scripted pressure trials with the original four fighters.
+- film.py renders a 20-second 60 fps stereo showcase with scripted inputs, preset meter values and four arenas. It uses the same mixer and combat events as gameplay, with an offline audio clock aligned to the 120 Hz simulation.
+
+## Resonance audio
+
+**Sound On** in a fight toggles all audio. Pause to switch the score on or off independently. With music off, stage ambience, combat and the synthetic announcer remain audible. A browser may need a click, key press or tap to start Web Audio. Music preference is saved where browser storage is available.
+
+The game plays locally generated mono effects with position-based stereo panning. The scores and ambience are stereo. The four original 16-bar pieces use different bass lines, harmonic progressions, melodies, instruments and percussion. Rooftop has a 138 BPM bell motif over rain and thunder, Foundry uses 150 BPM distorted pulses and combustion, Night Market has a 128 BPM plucked melody with street noise and chimes, and High Pass uses suspended chords over a 144 BPM half-time rhythm with wind. The score accelerates at low health.
+
+The mix drops behind impacts and clears space for the Ascension call, the fighter's signature sound and a rising sweep. The launch, hits, finisher and ground collision follow combat events. A blocked or missed move does not trigger a successful finisher.
+
+Use mixer.js to change playback, scheduling and levels. The HTML build script embeds the ready-to-use assets in audio/. Regeneration is optional. Run python3 compose.py with NumPy, SciPy and FFmpeg with libmp3lame and Flite enabled to rebuild the deterministic effects, score and ambience, then python3 build.py. The processed announcer uses the local CMU Flite RMS synthetic voice. No remote audio service or streaming is required.
+
+Run python3 audio_test.py to check real-time output in Chromium, mute, music-only toggle, pause and offline peaks for ten Ascension signatures. Run python3 film.py --audio to render the scripted audio and event timeline without encoding video. Full film.py also produces the MP4 with stereo AAC. audio_test.py and film.py start short-lived loopback servers for the browser tests.
