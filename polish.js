@@ -20,14 +20,13 @@ let attractTime=0,attractFrame=0
 function attract(now){
  if(screen!=='select'||reduced||!prefs.hidden||document.hidden||now-attractTime<15500||now-attractFrame<42)return
  attractFrame=now
- let phase=(now-attractTime-15500)/1000,i=Math.floor(phase/3.6)%20
+ let phase=(now-attractTime-15500)/1000,i=Math.floor(phase/3.6)%roster.length
  let side=i%2?-1:1,v=(phase%3.6)/3.6
  const panel=document.querySelector('#showcase')
  panel.hidden=false;const ctx=panel.getContext('2d')
  ctx.save();arenaArt(ctx,i%4);ctx.fillStyle='#060824b0';ctx.fillRect(0,0,1280,720)
  ctx.translate(640,340);ctx.scale(side*(1+.16*v),1+.16*v)
- if(i>=10)circuitPortrait(ctx,i,-396,-270,792,545)
- else if(i>=4)ctx.drawImage(expansionFaces,4+(i-4)%3*512,4+Math.floor((i-4)/3)*512,504,502,-396,-326,792,784)
+ if(i>=4)ctx.drawImage(expansionFaces,4+(i-4)%3*512,4+Math.floor((i-4)/3)*512,504,502,-396,-326,792,784)
  else ctx.drawImage(faces,i%2*627+4,(i>>1)*627+4,619,619,-396,-326,792,784)
  ctx.restore()
  ctx.textAlign='center';ctx.fillStyle='#031325ef';ctx.fillRect(0,510,1280,210)

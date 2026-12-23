@@ -1,4 +1,4 @@
-"""Check actual Chromium output, pause, mute, music and all twenty Ascension signatures."""
+"""Check actual Chromium output, pause, mute, music and all ten Ascension signatures."""
 from playwright.sync_api import sync_playwright
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 import threading
@@ -36,13 +36,13 @@ with sync_playwright() as q:
  print({'music+ambience':playing,'muted':silence,'ambient':ambient,'ascension':ascend},flush=True)
  assert 0<=silence<.0001 and 0<ambient<playing and ambient<ascend<1
  print(p.evaluate("""async()=>{
- let clk=0,ctx=new OfflineAudioContext(2,32000*66,32000),m=makeMixer(ctx,()=>clk)
+ let clk=0,ctx=new OfflineAudioContext(2,32000*33,32000),m=makeMixer(ctx,()=>clk)
  let volumes=[]
- for(let id=0;id<20;id++){
+ for(let id=0;id<10;id++){
   hero=id;m.ability(true);clk+=1.18;m.releaseBurst();clk+=2.12
  }
  let output=(await ctx.startRendering()).getChannelData(0)
- for(let i=0;i<20;i++){
+ for(let i=0;i<10;i++){
   let a=output.subarray(i*105600,(i+1)*105600)
   let peak=a.reduce((m,v)=>Math.max(m,Math.abs(v)),0)
   if(!(peak>.12&&peak<1))throw Error('bad peak '+peak)

@@ -4,7 +4,7 @@ import {createReadStream} from 'node:fs'
 import {randomUUID} from 'node:crypto'
 import {DatabaseSync} from 'node:sqlite'
 import {WebSocketServer} from 'ws'
-import {arenaMatch} from './engine.js'
+import {arenaMatch,rosterSize} from './engine.js'
 const db=new DatabaseSync(process.env.RAINFALL_DB||'arena.sqlite')
 db.exec('CREATE TABLE IF NOT EXISTS pilot (id TEXT PRIMARY KEY, name TEXT, rating INTEGER, games INTEGER)')
 const origin='http://127.0.0.1:3067'
@@ -51,7 +51,7 @@ io.on('connection',p=>{
   let m
   try{m=JSON.parse(data)}catch{return p.close()}
   if(!p.id){
-   if(!Number.isInteger(m?.hero)||m.hero<0||m.hero>=20)return p.close()
+   if(!Number.isInteger(m?.hero)||m.hero<0||m.hero>=rosterSize)return p.close()
    const pilot=db.prepare('SELECT * FROM pilot WHERE id=?').get(typeof m.id==='string'?m.id:'')
    if(pilot&&active.has(pilot.id))return p.close()
    p.hero=m.hero;p.id=pilot?.id||randomUUID();p.rating=pilot?.rating||1000

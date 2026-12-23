@@ -8,12 +8,7 @@ const tales=[
  'Vesper leaves a false trail across the rooftops.','Titan holds the gate until the last train passes.',
  'Relay wakes a thousand silent terminals.','Bodhi opens the mountain sanctuary to the city.',
  'Rime saves the old market beneath a shield of ice.','Ronin lays the borrowed blade at the shrine.',
- 'Sol leads the night watch into daylight.','Abyss returns the drowned quarter to the surface.',
- 'Kite flies a message beyond the storm.','Anvil reforges the bridge across the caldera.',
- 'Mantis severs the cables binding the city.','Halo lights a path through the ash.',
- 'Cobra leaves the antidote on the palace steps.','Bison clears the blockade at first light.',
- 'Nova brings the orbital station back online.','Wraith finally casts a shadow.',
- 'Thorn plants a forest in the broken foundry.','Volt restarts the midnight express.'
+ 'Sol leads the night watch into daylight.','Abyss returns the drowned quarter to the surface.'
 ]
 const trials=()=>[['jjj','STRIKE × 3'],['ul','LOW • HIGH'],['jjljl','STRIKE × 2 • HIGH • STRIKE • HIGH'],
  ...skills[hero].map((v,i)=>[v.code.repeat(v.steps.length),['← ← →','→ ← ←','← → ←'][i]+'   STRIKE + HIGH']),['xxxxxxx','← → →   LOW + HIGH']]
@@ -26,8 +21,8 @@ function scoreTrial(){
 }
 function beginExtra(){
  dailyKey=days();streak=elapsed=trial=0;carryHp=100;level=0
- if(kind==='daily'){hero=dailyKey%20;skin=false}
- rival=(hero+(kind==='daily'?1+(dailyKey%19):7))%20
+ if(kind==='daily'){hero=dailyKey%roster.length;skin=false}
+ rival=(hero+(kind==='daily'?1+(dailyKey%(roster.length-1)):7))%roster.length
  arena=(kind==='daily'?dailyKey:hero)%4
  begin()
 }
@@ -43,7 +38,7 @@ function extraResult(){
 }
 function nextExtra(){
  if(kind!=='survival'||wins[0]<=wins[1]){beginExtra();return}
- do{rival=(rival+3)%20}while(rival===hero)
+ do{rival=(rival+3)%roster.length}while(rival===hero)
  arena=(arena+1)%4;begin()
 }
 function grade(){

@@ -92,7 +92,7 @@ function makeMixer(ctx,clock=()=>ctx.currentTime){
  function duck(amount,hold){
   ramp(bed,amount,.009);ramp(bed,1,.085,hold)
  }
- function signature(id,x,v,rate=1,delay=0){play('id'+(id%10),v,rate*(id>=10?.68+id*.027:1),(x-640)/1290,delay);if(id>=10)play('id'+((id+3)%10),v*.6,rate*.74,(x-640)/1290,delay+.055)}
+ function signature(id,x,v,rate=1,delay=0){play('id'+id,v,rate,(x-640)/1290,delay)}
  function ability(ultimate){
   dramatic=true;ramp(bed,ultimate?.012:.18,.028)
   play(ultimate?'rise':'rush',.39)

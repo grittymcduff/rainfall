@@ -6,7 +6,8 @@ src=(root/'game.html.in').read_text()
 def piece(a,b):
     start=src.index(a)
     return src[start:src.index(b,start)]
-parts=['''export function arenaMatch(left,right,zone){
+count=piece('const roster=[','/*CIRCUIT*/').count('{name:')
+parts=[f'export const rosterSize={count}', '''export function arenaMatch(left,right,zone){
 const buttons={},book={open:false},rand=Math.random,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),floor=538,ice='#70faff',red='#ff7047'
 let mix=null, reduced=true, replaying=false, elapsed=0, tick=0, done=false, extras=[],recordTime=Infinity
 function result(){done=true}
@@ -14,7 +15,7 @@ function scoreTrial(){}
 function wireInput(){return false}
 function clearKeys(){keys={};other.keys={};queue=[];other.queue=[];clearMotion()}
 ''',piece('let keys={}','const train='),piece('const arts=[','let music=true'),piece('function resetStage','function drawProps'),
-piece('const roster=[','/*CIRCUIT*/'),(root/'circuit.js').read_text(),piece('extendRoster()\nconst skills','const lobby='),piece('function boss()','function enemyName'),
+piece('const roster=[','/*CIRCUIT*/'),(root/'circuit.js').read_text(),piece('const skills','const lobby='),piece('function boss()','function enemyName'),
 (root/'versus.js').read_text(),piece('function fighter(x,d)','function start(training'),piece('const commands=[','const book='),piece('function clearMotion','function toggleBook'),piece('function release(k)','// The pad owns'),piece('function spray(','function rect(x,y,w,h,col)'),'''
 kind='online';screen='';hero=left;rival=right;arena=zone;reset();mode='fight';nowInput=()=>tick*1000/120
 // Store a short history of combat state. Re-run late input at its original tick.

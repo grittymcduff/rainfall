@@ -107,7 +107,7 @@ for key,word in [('one','Round one'),('two','Round two'),('final','Final round')
  put(y,x,.138,.15);add(key,echo(y,.48,.36),1.12)
 # Character calls use a separate seed so the original backing tracks stay stable.
 state=rng.bit_generator.state
-calls=['Eye of the storm','Inferno','Star fracture','Earth shatter','Grid failure','Golden lotus','Absolute zero','Scarlet eclipse','Solar flare','Event horizon','Sky cathedral','Molten core','Jade execution','Crown of dawn','Venom cascade','Red line impact','Blue supernova','Night procession','Emerald ruin','Thunder circuit']
+calls=['Eye of the storm','Inferno','Star fracture','Earth shatter','Grid failure','Golden lotus','Absolute zero','Scarlet eclipse','Solar flare','Event horizon']
 for i,word in enumerate(calls):
  voice=['rms','awb','slt','kal'][i%4]
  raw=sp.check_output(['ffmpeg','-loglevel','error','-f','lavfi','-i',f'flite=text={word}:voice={voice}','-ar',str(sr),'-f','f32le','-'])

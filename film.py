@@ -28,7 +28,7 @@ with sync_playwright() as q:
  let scene=i<330?0:i<600?1:i<900?2:3
  let n=i-[0,330,600,900][scene]
  if(!n){
- mix.stop();clearKeys();kind='duel';hero=[10,15,12,19][scene];rival=[7,16,18,14][scene];arena=[0,1,2,3][scene]
+ mix.stop();clearKeys();kind='duel';hero=[0,3,4,5][scene];rival=[1,6,7,9][scene];arena=[0,1,2,3][scene]
  screen='';lobby.hidden=true;mode='fight';practice=false;round=1;wins=[0,0];best=0;reset()
  intro=scene===0?1.72:0;life=0;P.x=[262,352,331,328][scene];E.x=[886,910,882,930][scene]
  ai=[.96,1.5,1.4,1.6][scene];power=100;ascent=scene>=2?100:0
@@ -72,4 +72,4 @@ with sync_playwright() as q:
    }""",i)
    f.write(base64.b64decode(data))
 if not audio_only:
- sp.run(['ffmpeg','-loglevel','error','-y','-i','picture.mp4','-f','f32le','-ar','48000','-ac','2','-i','mix.f32','-c:v','copy','-af','afade=t=out:st=19.6:d=0.4','-c:a','aac','-b:a','224k','-movflags','+faststart','Circuit-gameplay.mp4'],check=True)
+ sp.run(['ffmpeg','-loglevel','error','-y','-i','picture.mp4','-f','f32le','-ar','48000','-ac','2','-i','mix.f32','-c:v','copy','-af','afade=t=out:st=19.6:d=0.4','-c:a','aac','-b:a','224k','-movflags','+faststart','Resonance-gameplay.mp4'],check=True)

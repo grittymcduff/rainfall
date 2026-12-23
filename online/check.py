@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  players=[]
- for i in (10,18):
+ for i in (0,9):
   p=b.new_page()
   players.append(p)
   p.on('pageerror',lambda e:print('JS',e,flush=True))

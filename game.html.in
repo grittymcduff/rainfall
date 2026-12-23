@@ -108,18 +108,18 @@ body #stage{right:34vw}body #retry{right:72vw}
 }
 @media(any-pointer:coarse){main nav button:hover:not(.held):not(.lit){background:#05152fc4}}
 #lobby:is([data-page=select],[data-page=opponent]){padding:1.2cqw 4cqw}
-#lobby .row:has(.card:not(.zone)){display:grid;grid-template-columns:repeat(10,8.45cqw);gap:.8cqw}
+#lobby .row:has(.card:not(.zone)){display:grid;grid-template-columns:repeat(5,15.8cqw);gap:.8cqw}
 #lobby .card:not(.zone){width:100%;min-height:0;padding:0}
-#lobby .card:not(.zone) img{height:10.35cqw}
-#lobby .card:not(.zone) span{font-size:1.34cqw;padding:.28cqw}
-#lobby .card:not(.zone) i{font-size:.69cqw;padding:.36cqw 0}
+#lobby .card:not(.zone) img{height:10cqw}
+#lobby .card:not(.zone) span{font-size:1.5cqw;padding:.28cqw}
+#lobby .card:not(.zone) i{font-size:.86cqw;padding:.36cqw 0}
 #lobby:is([data-page=select],[data-page=opponent]) h1{font-size:3.9cqw;margin:.24cqw}
 #lobby .card.pick:not(.zone){transform:skew(-4deg);outline:2px solid var(--accent);outline-offset:1px}
 @media(orientation:portrait){
  #lobby:is([data-page=select],[data-page=opponent]){gap:1.3dvh}
  #lobby:is([data-page=select],[data-page=opponent]) h1{font-size:7vw}
- #lobby .row:has(.card:not(.zone)){grid-template-columns:repeat(4,20.8vw);gap:1.2dvh 2vw}
- #lobby .card:not(.zone) img{height:7dvh}
+ #lobby .row:has(.card:not(.zone)){grid-template-columns:repeat(2,41vw);gap:1.2dvh 2vw}
+ #lobby .card:not(.zone) img{height:7.4dvh}
  #lobby .card:not(.zone) span{font-size:3.1vw}
  #lobby .card:not(.zone) i{display:none}
 }
@@ -326,7 +326,6 @@ function fragments(){
 function portrait(id,flip,x,y,w,h,echo=false){
  g.save();g.translate(x+(flip?w:0),y);if(flip)g.scale(-1,1)
  if(echo)g.filter='hue-rotate(150deg) invert(.13) saturate(1.6)'
- if(id>=10){circuitPortrait(g,id,0,0,w,h);g.restore();return}
  if(id>=4){
   let n=id-4,sh=504*h/w
   g.drawImage(expansionFaces,4+512*(n%3),4+512*Math.floor(n/3)+(504-sh)*.42,504,sh,0,0,w,h)
@@ -412,21 +411,12 @@ function emblem(id,age,r,col){
  g.save()
  halo(0,0,r*1.55,r*1.55,col,.59)
  g.strokeStyle=col;g.fillStyle=col;g.lineWidth=2
- let petals=[9,13,8,12,7,12,6,3,24,10,5,8,6,18,11,4,16,7,15,21][id]
+ let petals=[9,13,8,12,7,12,6,3,24,10][id]
  for(let i=0;i<petals;i++){
   g.save()
   g.rotate(i*2*Math.PI/petals+age*(id===5?.35:id===9?-2.6:1.3))
   let h=r*(1+.08*Math.sin(age*9+i*5))
-  if(id>=10){
-   let v=id-10
-   g.rotate(Math.sin(age*(3+v*.4)+i*.3)*.18)
-   g.beginPath();g.moveTo(0,-h*.21)
-   g.lineTo(-h*(.04+v*.009),-h*.65)
-   g.lineTo(h*Math.sin(v*1.85)*.32,-h*(.9+v*.035))
-   g.lineTo(h*.045,-h*.7);g.closePath()
-   g.fillStyle=col+'58';g.fill();g.strokeStyle=col;g.stroke()
-   g.fillStyle='#fff';g.fillRect(-2,-h*.68,4,9)
-  }else if(id===4){
+  if(id===4){
    let pts=[]
    for(let j=0;j<=19;j++){
     let a=j/19
@@ -653,7 +643,7 @@ function gamepad(){
  if(k==='a'||k==='d')menuKey({key:k})
  else if(k==='j'||k==='p')navigate('next')
  else if(k==='l')navigate('back')
- else if(k==='u'&&screen==='select'&&profile.records[hero])navigate('skin')
+ else if(k==='u'&&screen==='select'&&(profile.records[hero]||eclipseAvailable()))navigate('skin')
  else if(screen==='select'&&(k==='s'||k==='k')){let modes=['arcade','duel','practice','local'];navigate(modes[(modes.indexOf(kind)+(k==='s'?1:2))%3])}
  }else if(book.open){if(['m','l','p'].includes(k))toggleBook()}
  else if(k==='m')toggleBook()
@@ -693,9 +683,9 @@ const roster=[
  {name:'ABYSS',color:'#cc91ff',role:'TIDAL BEAST',trait:'Low strikes deal 2 extra damage',speed:.89}
 ]
 /*CIRCUIT*/
-/*RIG*/
-extendRoster()
 const skills=makeTechniques()
+const eclipseId=roster.findIndex(r=>r.name==='ABYSS')
+function eclipseAvailable(){return hero===eclipseId&&profile.eclipse}
 const venues=['ROOFTOP','FOUNDRY','NIGHT MARKET','HIGH PASS'],stops=[0,2,1,3]
 let hero=0,rival=1,arena=0,kind='arcade',screen='select',level=0,points=0,tries=0,skin=false,saved=true,profile={runs:{},records:{}},uiReady=false
 const lobby=document.querySelector('#lobby'),slot='rainfall-ascension-v1'
@@ -704,9 +694,11 @@ function save(){try{localStorage.setItem(slot,JSON.stringify(profile))}catch{sav
 function boss(){return kind==='arcade'&&level===3}
 function enemyName(){return boss()&&alternate?'ECLIPSE':boss()?'ECHO '+roster[rival].name:roster[rival].name}
 function ladder(){
- if(alternate)return [(hero+13)%20,(hero+5)%20,(hero+9)%20,17]
+ if(alternate){
+  const path=[3,5,9,7].map(offset=>(hero+offset)%roster.length)
+  return path.filter(id=>id!==eclipseId).slice(0,3).concat(eclipseId)
+ }
  // The same hero always gets the same route, including on resume.
- if(hero>=10)return [(hero+3)%20,(hero+7)%20,hero-10,hero]
  return [[2,4,5],[4,6,8],[0,5,9],[6,7,4],[1,6,9],[4,3,8],[7,2,5],[9,0,3],[5,1,7],[8,2,4]][hero].concat(hero)
 }
 function checkpoint(){profile.runs[hero]={level,points,tries,alternate};save()}
@@ -718,8 +710,7 @@ function arenaArt(ctx,n){
 function portraits(){
  for(let i=0;i<roster.length;i++){
  let p=surface();p.width=312;p.height=300;let ctx=p.getContext('2d')
- if(i>=10)circuitPortrait(ctx,i,0,0,312,300)
- else if(i>=4)ctx.drawImage(expansionFaces,4+(i-4)%3*512,4+Math.floor((i-4)/3)*512,504,504,0,0,312,300)
+ if(i>=4)ctx.drawImage(expansionFaces,4+(i-4)%3*512,4+Math.floor((i-4)/3)*512,504,504,0,0,312,300)
  else ctx.drawImage(faces,i%2*627+4,(i>>1)*627+4,619,619,0,0,312,300)
  roster[i].img=p.toDataURL("image/webp",.92);if(i>=4)continue
  ctx.clearRect(0,0,312,300);ctx.scale(312/1280,300/720);arenaArt(ctx,i)
@@ -743,12 +734,12 @@ function show(page){
  let html='',scene=2
  if(page==='select'){
  html=heading(profile.medals?.[hero]?'CHAIN MASTER':high?'ECHO BREAKER':'A S C E N S I O N','RAINFALL')+row(['arcade','duel','practice','local'].map(k=>btn(modeName(k),k,k===kind?'pick':'')).join('')+btn(extras.includes(kind)?modeName(kind):'MORE','more',extras.includes(kind)?'pick':''))+cards()+caption((profile.medals?.[hero]?'★ ':'')+r.name+'　/　'+arts[hero].name+'　·　'+r.trait+(high?'   ·   BEST '+high:''))+
- row((hero===17&&profile.eclipse?btn(skin?'ECLIPSE':'WRAITH','skin'):high?btn(skin?'ECHO COLOR':'BASE COLOR','skin'):'')+btn(kind==='arcade'?(run?'RESUME   /   '+(run.level+1)+' OF 4':'START ARCADE'):extras.includes(kind)?'START '+modeName(kind):'CHOOSE RIVAL','next','main pick'))+
+ row((eclipseAvailable()?btn(skin?'ECLIPSE':'ABYSS','skin'):high?btn(skin?'ECHO COLOR':'BASE COLOR','skin'):'')+btn(kind==='arcade'?(run?'RESUME   /   '+(run.level+1)+' OF 4':'START ARCADE'):extras.includes(kind)?'START '+modeName(kind):'CHOOSE RIVAL','next','main pick'))+
  '<small>'+(padOnline?'LB / RB MODE　 ◀ ▶ SELECT　 A CONTINUE　 B BACK':kind==='arcade'?(saved?'FOUR MATCHES    /    CHECKPOINTS SAVED IN THIS BROWSER':'FOUR MATCHES    /    SESSION ONLY'):'SELECT YOUR FIGHTER')+'</small>'
  }else if(page==='more'){
  html=heading('RAINFALL   /   CHALLENGES','MORE MODES')+
  row(btn('SURVIVAL','survival')+btn('TIME ATTACK','sprint'))+caption('Carry health between fights or race the clock for a personal best.')+
- row(btn('DAILY','daily')+btn('COMBO TRIALS','trials'))+caption('Today   /   '+roster[days()%20].name+'   •   Master seven trials per fighter.')+
+ row(btn('DAILY','daily')+btn('COMBO TRIALS','trials'))+caption('Today   /   '+roster[days()%roster.length].name+'   •   Master seven trials per fighter.')+
  row(btn('BACK','back')+(handheld.matches?btn('TOUCH LAYOUT','layout'):'')+(localArena?btn('RANKED','online'):''))
  }else if(page==='opponent'||page==='arena'){
  let zone=page==='arena';scene=zone?arena:0
@@ -807,6 +798,7 @@ function navigate(action){
  if(action==='home'||action==='back'){show(action==='back'&&screen==='arena'?'opponent':'select');return}
  if(action.startsWith('choose')){
  let i=Number(action.slice(6))
+ if(!Number.isInteger(i)||i<0||i>=(screen==='arena'?venues.length:roster.length))return
  if(screen==='select'){hero=i;skin=false}
  else if(screen==='opponent'){if(i!==hero)rival=i}
  else if(screen==='arena')arena=i
@@ -842,8 +834,8 @@ function menuKey(e){
 /*MODES*/
 /*NETWORK*/
 /*POLISH*/
-function fighter(x,d){return {x,d,eclipse:d===1?!!(hero===17&&profile.eclipse&&skin&&!versus()):!!(boss()&&alternate),brain:{cover:0,wait:0,repeat:0,last:"",retreat:0},id:d===1?hero:rival,echo:d===1?skin:boss()&&!skin,hp:100,lag:100,pose:0,stun:0,v:0,y:0,vy:0,a:null,guard:false,stride:0,speed:0,land:0,trailX:x,run:0,down:0,dash:0,inv:0}}
-function reset(){resetStage();history=[];pending=null;chainMove=null;confirmed="";total=0;P=fighter(practice?530:290,1);E=fighter(practice?750:990,-1);time=60;freeze=shake=flash=parry=life=delay=windowLeft=dashCD=cut=0;ai=.75;pan=640;zoom=1;particles=[];ghosts=[];rings=[];route='';queue=[];heat=arena===1?1:0;finish='';setupSeats()}
+function fighter(x,d){return {x,d,eclipse:d===1?!!(eclipseAvailable()&&skin&&!versus()):!!(boss()&&alternate),brain:{cover:0,wait:0,repeat:0,last:"",retreat:0},id:d===1?hero:rival,echo:d===1?skin:boss()&&!skin,hp:100,lag:100,pose:0,stun:0,v:0,y:0,vy:0,a:null,guard:false,stride:0,speed:0,land:0,trailX:x,run:0,down:0,dash:0,inv:0}}
+function reset(){if(practice)cueClock=0;resetStage();history=[];pending=null;chainMove=null;confirmed="";total=0;P=fighter(practice?530:290,1);E=fighter(practice?750:990,-1);time=60;freeze=shake=flash=parry=life=delay=windowLeft=dashCD=cut=0;ai=.75;pan=640;zoom=1;particles=[];ghosts=[];rings=[];route='';queue=[];heat=arena===1?1:0;finish='';setupSeats()}
 function start(training=false){
  if(book.open)return
  if(mode==='fight'||mode==='ko'||replaying)return
@@ -874,7 +866,7 @@ handheld.addEventListener('change',updateUtilityLabels)
 function clearMotion(){history=[];pending=null}
 function dash(dir){
  if(P.down||P.stun||P.a||P.y||P.dash>0||dashCD>0||chainMove)return
- P.dash=.158;P.inv=hero===17?.17:.133;P.speed=0;dashCD=hero===0?.468:.72;P.dir=dir;mix?.play('dash',.46,1,(P.x-640)/1100)
+ P.dash=.158;P.inv=.133;P.speed=0;dashCD=hero===0?.468:.72;P.dir=dir;mix?.play('dash',.46,1,(P.x-640)/1100)
 }
 function enqueue(k){if(queue.length<2)queue.push({k,ttl:.46})}
 function flushInput(now){
@@ -920,7 +912,7 @@ function press(k){
  if(k==='duck')return
  readInput(k,nowInput())
  if(k==='k'){queue=[];parry=hero===5?.205:.16}
- if(k==='w'&&!keys.k&&P.dash<=0&&!P.stun&&!P.down&&!P.a&&!P.y&&!chainMove){P.vy=roster[hero].stance?.[7]||920;spray(P.x,floor,25,ice)}
+ if(k==='w'&&!keys.k&&P.dash<=0&&!P.stun&&!P.down&&!P.a&&!P.y&&!chainMove){P.vy=920;spray(P.x,floor,25,ice)}
  if(k==='s')dash(keys.a?-1:keys.d?1:P.d)
 }
 function launchCommand(cmd,n=0){
@@ -1055,7 +1047,7 @@ const moves={
 }
 for(let cmd of [...commands,...arts,...ascents,...skills.flat()])cmd.steps.forEach((m,i)=>moves[cmd.code.repeat(i+1)]=[...m,cmd.name])
 function attack(f,id,counter=false){
- let m=moves[id];f.guard=false;f.speed=f.run=0;f.a={id,m,t:0,wind:counter?.49:m[2]*(f.id===2?.88:f.id===14&&id==="u"?.76:1),done:false,counter}
+ let m=moves[id];f.guard=false;f.speed=f.run=0;f.a={id,m,t:0,wind:counter?.49:m[2]*(f.id===2?.88:1),done:false,counter}
  if(f===P&&id.startsWith('jjl')&&id.length>3)f.vy=E.vy
  if(f===E&&counter)label('COUNTER   /   GUARD')
 }
@@ -1064,8 +1056,6 @@ function impact(f,o,a){
  let link=a.cmd?a.index<a.cmd.steps.length-1:['j','jj','u','jjl','jjlj'].includes(a.id)
  if(f.id===1&&lift&&!link)dmg+=3
  if(!a.cmd&&((f.id===6&&pose===13)||(f.id===9&&pose===4)))dmg+=2
- if(f.id===10&&a.id==='fly')dmg+=3
- if(o.id===11&&lift)dmg=Math.max(1,dmg-2)
  if(o.eclipse&&o.hp>65&&dmg>1)dmg--
  if(o.id===3)dmg=Math.round(dmg*.87)
  if(f===E&&kind==='arcade')dmg=Math.round(dmg*[.72,.87,1,1.14][level])
@@ -1076,19 +1066,18 @@ function impact(f,o,a){
  rings.push({x,y,l:.22,col:block?ice:heavy?'#ffba46':'#fff4c6'})
  spray(x,y,heavy?74:36,block?ice:'#ffb54c',true)
  mix?.hit(f,o,a,block,perfect,heavy,link)
- if(perfect){if(o.id===13)o.hp=Math.min(100,o.hp+5);if(versus()){
+ if(perfect){if(versus()){
    other.power=Math.min(100,other.power+30);if(!other.usedAscent)other.ascent=Math.min(100,other.ascent+(o.id===5?32:23))
    chainMove=null;queue=[];route=''
   }else{charge(hero===5?32:23);power=Math.min(100,power+30)}f.stun=.73;f.a=null;f.v=-f.d*400;label('PERFECT PARRY');cut=.24;return}
- if(block){if(f.id===18&&a.id==='j')o.hp=Math.max(1,o.hp-2);if(a.cmd?.super)pulse=.25;if(a.cmd?.ultimate){pulse=.25;label('ASCENSION BLOCKED')}if(f===P){route='';queue=[];if(!o.a){
+ if(block){if(a.cmd?.super)pulse=.25;if(a.cmd?.ultimate){pulse=.25;label('ASCENSION BLOCKED')}if(f===P){route='';queue=[];if(!o.a){
  ai=Math.min(ai,.115)
  if(o.brain.cover>0){o.brain.cover=0;o.brain.punish=true}
- }}if(!o.a)o.v=f.d*(o.id===15?240:480);return}
- if(f===P&&f.id===19&&a.id==='j')dashCD=0
+ }}if(!o.a)o.v=f.d*480;return}
  if(f===P&&!a.cmd?.super)charge((Math.min(o.hp,dmg)*.84+1.6)*(hero===4?1.2:1))
- if(!a.cmd?.super)power=Math.min(100,power+(f===P?dmg*(hero===8?1.6875:1.35):dmg*(hero===16?1.5:1)))
+ if(!a.cmd?.super)power=Math.min(100,power+(f===P?dmg*(hero===8?1.6875:1.35):dmg))
  if(a.cmd?.super){spray(x,y,50,roster[f.id].color,true);cut=.23}
- if(versus()){interruptSeat();if(!a.cmd?.super)other.power=Math.min(100,other.power+dmg*(o.id===16?1.5:1))}
+ if(versus()){interruptSeat();if(!a.cmd?.super)other.power=Math.min(100,other.power+dmg)}
  if(o===E){o.brain.cover=0;o.brain.punish=false}
  o.crouched=false;o.speed=0;o.hp=Math.max(practice?1:0,o.hp-dmg);o.stun=heavy?.48:.36;o.a=null;o.guard=false;o.pose=6;o.v=f.d*push
  if(f===P){
@@ -1254,7 +1243,7 @@ function update(f,o,dt){
  f.pose=attackFrame(f,a,u)
  if(u>=-.079&&u<.072){
  if(!a.swoosh){a.swoosh=true;mix?.play('swing'+(a.m[0]%3),.32,a.m[0]===3?1.21:.93,(f.x-640)/1270)}
- let reach=a.cmd?.super?740:a.cmd?530:f===E?370:a.id==='j'?(hero===7?222:160):a.id==='u'?(f.id===14?355:f.id===7?305:240):315
+ let reach=a.cmd?.super?740:a.cmd?530:f===E?370:a.id==='j'?(hero===7?222:160):a.id==='u'?(f.id===7?305:240):315
  let step=Math.min(Math.max(0,dist-108),reach-(a.travel||0),dt*reach*9.7)
  a.travel=(a.travel||0)+step
  if(step>0){if(step>12){trail(f);wake(f,f.d)}f.x+=step*f.d;if(!f.y)spray(f.x-70*f.d,floor,2,ice)}
@@ -1264,7 +1253,7 @@ function update(f,o,dt){
  // A connected strike can flow into a valid follow-up. A miss still pays full recovery.
  let cancel=f===P&&a.done&&((chainMove&&u>=Math.max(.058,a.m[3]*.74))||
    (!a.cmd&&route===a.id&&queue.length&&moves[route+queue[0].k]&&u>=(a.id==='jjl'?.108:.078)))
- if(cancel||u>a.m[3]*(f.id===12&&!a.done&&a.m[0]===13?.54:1)){f.a=null;if(!a.done&&f===P){route='';if(a.cmd?.super){pulse=.24;label('MISSED')}}}
+ if(cancel||u>a.m[3]){f.a=null;if(!a.done&&f===P){route='';if(a.cmd?.super){pulse=.24;label('MISSED')}}}
 }
 function step(dt){
  if(!practice&&!screen&&!replaying&&(mode==='fight'||mode==='ko')&&(recordTime-=dt)<=0){
@@ -1320,7 +1309,7 @@ function words(s,x,y,size,color='#fff',align='center'){
  g.font='italic 1000 '+size+'px Arial,sans-serif';g.textAlign=align;g.fillStyle=color;g.shadowColor='#031328';g.shadowBlur=8;g.fillText(s,x,y);g.shadowBlur=0
 }
 function drawF(f,alpha=1){
- if(f.id<10&&mode==='ko'&&f.hp>0&&delay<1.55)f={...f,pose:[5,7,3,1,5,7,3,5,7,3][f.id]}
+ if(mode==='ko'&&f.hp>0&&delay<1.55)f={...f,pose:[5,7,3,1,5,7,3,5,7,3][f.id]}
  let i=f.pose%8+(f.id%2?8:0),newPose=f.pose>=8
  let sy=f.id>=2?(newPose?[294,291,293,274,542,605,554,605,921,921,921,901,1173,1236,1186,1238]:[292,288,293,291,604,608,610,607,917,920,921,916,1250,1249,1249,1251])[i]:(newPose?[294,291,293,271,548,606,552,604,921,919,921,895,1175,1234,1184,1233]:[288,282,290,287,600,607,608,606,917,918,921,918,1247,1241,1246,1248])[i],top=[0,310,622,925][i>>2],h=sy-top,s=.665
  g.save();g.translate(f.x,floor-f.y);g.scale(f.d,1);g.globalAlpha=alpha
@@ -1341,17 +1330,16 @@ function drawF(f,alpha=1){
   if(style===3){g.translate(peak*12,-Math.sin(Math.PI*phase*2)*15);g.rotate(-.13*peak)}
   if(style===4){g.translate(side*peak*21,-peak*9);g.rotate(side*peak*.2)}
  }
- if(f.id<10&&!reduced){
+ if(!reduced){
   if(!f.run&&!f.a&&!f.y&&!f.down&&!f.stun)g.translate(0,Math.sin(t*(3+f.id*.31)+f.id)*(2+f.id%3))
   if(f.a&&f.a.t<f.a.wind)g.rotate(-(.055+f.id*.007)*Math.sin(Math.PI*f.a.t/f.a.wind))
   if(f.run)g.rotate(.018+f.id*.009)
  }
  if(f.pose===6)g.rotate(-.095*clamp(f.stun/.36,0,1))
  let x= [152,157,157,143,143,140,165,152][f.pose]||151
- if(f.eclipse&&alpha===1&&!reduced){g.save();g.translate(0,-109);emblem(17,t,99,'#ff527f');g.restore()}
+ if(f.eclipse&&alpha===1&&!reduced){g.save();g.translate(0,-109);emblem(eclipseId,t,99,'#ff527f');g.restore()}
  if(f.echo)g.filter='hue-rotate(150deg) invert(.13) saturate(1.6)'
- if(f.id>=10)drawRig(f)
- else if(f.id>=4){
+ if(f.id>=4){
   let pose=f.pose<16?f.pose:[8,2,8,1,8,1,13,8,9,8,11,10][f.pose-16]
   let row=pose>>2,col=pose%4
   let borders=[[0,313,627,939,1254],[0,310,619,940,1254],[0,303,623,939,1254],[0,309,612,930,1254]][row]
@@ -1402,7 +1390,6 @@ function drawF(f,alpha=1){
 const rain=Array.from({length:670},()=>[rand()*1400,rand()*800,rand()]),atlasCanvas=surface()
 const second=surface()
 function render(){
- rigFrame++
  if(screen)return
  controls();if(reduced){shake=0;flash=0}
  g.save()

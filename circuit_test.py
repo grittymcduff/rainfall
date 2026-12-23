@@ -4,16 +4,25 @@ with sync_playwright() as pw:
  p=b.new_page(viewport=dict(width=1280,height=720))
  p.on('pageerror',lambda e:print('JS',e,flush=True))
  p.add_init_script("const raf=window.requestAnimationFrame;window.requestAnimationFrame=(fn)=>fn.name==='loop'?0:raf.call(window,fn)")
- p.route('http://localhost:3031/',lambda r:r.fulfill(path='Rainfall-Resonance.html',content_type='text/html'))
- p.goto('http://localhost:3031/')
- p.wait_for_selector('[data-do=choose19]',timeout=12000)
+ from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+ import threading
+ server=ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler)
+ threading.Thread(target=server.serve_forever,daemon=True).start()
+ p.goto(f'http://127.0.0.1:{server.server_port}/Rainfall-Resonance.html')
+ p.wait_for_selector('[data-do=choose9]',timeout=12000)
  p.screenshot(path='circuit.png')
- for i in range(10,20,2):
+ for i in range(0,10,2):
   p.evaluate(f"kind='practice';hero={i};rival={i+1};arena=2;begin();render()")
-  p.screenshot(path=f'rig{i}.png')
+  p.screenshot(path=f'pair{i}.png')
  print(p.evaluate("""()=>{
+ if(roster.length!==10||[skills,arts,ascents,tales].some(arr=>arr.length!==roster.length))throw Error('roster mismatch')
  for(let i=0;i<roster.length;i++){
-  hero=i;rival=(i+1)%20
+  hero=i
+  for(alternate of [true,false]){
+   const ids=ladder()
+   if(ids.length!==4||new Set(ids).size!==4||ids.slice(0,3).includes(hero)||ids.some(id=>!roster[id]))throw Error('invalid ladder '+ids)
+  }
+  hero=i;rival=(i+1)%roster.length
   for(let cmd of skills[i]){
    clearKeys();reset();nowInput=()=>1000
    for(let k of cmd.motion+'jl'){press(k);release(k)}
@@ -22,13 +31,14 @@ with sync_playwright() as pw:
    if(total<16)throw Error('damage '+cmd.name+' '+total)
   }
  }
- return '60 techniques OK'
+ return '30 techniques OK'
  }"""))
  print(p.evaluate("""()=>{
  const tick=n=>{while(n-->0)step(1/120)}
  function check(v,name){if(!v)throw Error(name)}
- show('select');navigate('local');navigate('choose19');navigate('next');navigate('choose10');navigate('next');navigate('next')
- check(P.id===19&&E.id===10,'roster')
+ show('select');navigate('choose19');check(hero===9,'retired id')
+ navigate('local');navigate('choose9');navigate('next');navigate('choose0');navigate('next');navigate('next')
+ check(P.id===9&&E.id===0,'roster')
  intro=0;P.x=530;E.x=730;other.power=100
  secondInput('i',true);secondInput('i',false);render()
  check(other.power===0&&power===25&&castSeat,'independent meters')
@@ -51,7 +61,7 @@ with sync_playwright() as pw:
  check(profile.medals[hero],'trials')
  show('select');navigate('arcade');navigate('next');navigate('path')
  level=3;ladderPage();navigate('next')
- check(E.eclipse&&E.id===17,'eclipse')
+ check(E.eclipse&&E.id===9,'eclipse')
  intro=0;wins=[1,0];tick(20);E.hp=0;tick(320)
  check(profile.eclipse&&screen==='result','complete')
  return 'Modes OK'
