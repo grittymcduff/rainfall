@@ -2,7 +2,7 @@
 
 A standalone browser fighter with ten playable characters, four arenas, arcade progression and stereo sound. Play with a keyboard, touchscreen or standard gamepad.
 
-**[Download the game](Rainfall-Resonance.html)** · **[Watch gameplay with sound](preview/Resonance-gameplay.mp4)**
+**[Play Rainfall](https://grittymcduff.github.io/rainfall/)** · **[Download the game](Rainfall-Resonance.html)** · **[Watch gameplay with sound](preview/Resonance-gameplay.mp4)**
 
 On GitHub, open the game file and choose **Download raw file**. Open the downloaded HTML in your browser. Start with Practice for unlimited Super and Ascension charge.
 
