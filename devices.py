@@ -12,7 +12,10 @@ with sync_playwright() as pw:
  def touch(action,keys):
   points=[]
   for i,k in enumerate(keys):
-   box=p.locator('[data-key='+k+']').bounding_box()
+   dx,dy={'c':(0,0),'a':(-1,0),'d':(1,0),'w':(0,-1),'v':(0,1)}.get(k,(0,0))
+   box=p.locator('#stick' if k in 'cadwv' else '[data-key='+k+']').bounding_box()
+   box['x']+=dx*box['width']*.34
+   box['y']+=dy*box['height']*.34
    points.append(dict(x=box['x']+box['width']/2,y=box['y']+box['height']/2,id=i))
   c.send('Input.dispatchTouchEvent',dict(type='touch'+action,touchPoints=points))
  def tap(k):touch('Start',k);touch('End','')
@@ -20,14 +23,31 @@ with sync_playwright() as pw:
   p.set_viewport_size(dict(width=w,height=h))
   p.evaluate('clearKeys();reset();render()')
   p.screenshot(path=f'phone-{w}.png')
-  print(w,p.evaluate("""()=>[...document.querySelectorAll('button:not([hidden])')].filter(x=>x.offsetWidth).filter(x=>{
+  covered=p.evaluate("""()=>[...document.querySelectorAll('button:not([hidden])')].filter(x=>x.offsetWidth).filter(x=>{
    let r=x.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('button')!==x
-  }).map(x=>x.textContent)"""))
-  touch('Start','d');touch('Start','dj')
+  }).map(x=>x.textContent)""")
+  assert not covered,(w,covered)
+  print(w,'controls reachable')
+  touch('Start','cj');touch('Move','al');touch('End','')
+  assert p.evaluate('visualViewport.scale===1&&!scrollX&&!scrollY')
+  p.evaluate('clearKeys();reset()')
+  touch('Start','c');touch('Move','v')
+  assert p.evaluate('step(1/120);P.crouched&&P.pose===2')
+  touch('Cancel','')
+  assert p.evaluate('!keys.duck')
+  touch('Start','w')
+  assert p.evaluate('step(1/120);P.y>0')
+  assert p.evaluate('for(let t=0;t<180;t++)step(1/120);P.y===0')
+  touch('End','')
+  touch('Start','c');touch('Move','d');touch('Start','dj')
   assert p.evaluate('keys.d&&keys.j')
   touch('End','')
   assert p.evaluate('!keys.d&&!keys.j')
   p.evaluate('clearKeys();reset();nowInput=()=>1000')
+  tap('d');tap('d')
+  assert p.evaluate('P.dash>0')
+  assert p.evaluate('visualViewport.scale===1&&!scrollX&&!scrollY')
+  p.evaluate('clearKeys();reset()')
   for k in 'add':tap(k)
   touch('Start','u');touch('Move','l');touch('End','')
   assert p.evaluate("confirmed==='TEMPEST'"),p.evaluate('history')
@@ -35,6 +55,10 @@ with sync_playwright() as pw:
   assert p.evaluate('total===40'),p.evaluate('total')
   for button in ['i','o']:
    p.evaluate('clearKeys();reset()');tap(button);assert p.evaluate('burst>0')
+  p.tap('#moves')
+  assert p.evaluate('book.open')
+  p.keyboard.press('Escape')
+  assert p.evaluate('!book.open')
  print(p.evaluate("""()=>{
  show('select');kind='arcade'
  let pad={mapping:'standard',axes:[0,0],buttons:Array.from({length:17},()=>({pressed:false}))}
@@ -42,6 +66,8 @@ with sync_playwright() as pw:
  function tap(...n){for(let j of n)pad.buttons[j].pressed=true;gamepad();for(let j of n)pad.buttons[j].pressed=false;gamepad()}
  tap(4);tap(15);tap(0);tap(0);tap(0)
  if(!practice||hero!==1||mode!=='fight')throw Error('menu')
+ pad.axes[1]=1;gamepad();if(!keys.duck)throw Error('crouch')
+ pad.axes[1]=0;gamepad();if(keys.duck)throw Error('release')
  pad.axes[0]=-1;gamepad();if(!keys.a)throw Error('left')
  pad.axes[0]=0;gamepad();tap(15);tap(15);tap(1,2)
  if(confirmed!=='TEMPEST')throw Error('chord')

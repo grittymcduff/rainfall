@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><title>Rainfall • Ascension — Resonance</title><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><style>
+<!doctype html><html><head><meta charset=utf-8><title>Rainfall • Ascension — Resonance</title><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><style>
 *{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;background:#030812;color:white;font: bold 14px Arial;display:grid;place-items:center;height:100dvh;overflow:hidden}main{width:min(100vw,177.77dvh);position:relative;aspect-ratio:16/9;container-type:inline-size}canvas{width:100%;display:block}nav{display:flex;gap:1.7cqw;position:absolute;bottom:3%;width:100%;justify-content:center}button{background:#08172bd9;border:1px solid #a0dfff66;color:#defaff;font:bold 1.1cqw Arial;letter-spacing:.12em;padding:.8cqw 1.15cqw;cursor:pointer;transform:skew(-9deg)}b{color:#69f8ff;margin-right:.55em}button:active,.held,button:hover{background:#256382}#play{position:absolute;top:54%;left:50%;transform:translateX(-50%) skew(-9deg);background:#8ffaff;color:#051522;font-size:1.4cqw;padding:1cqw 2.6cqw;border:none}#pause{position:absolute;right:2%;bottom:3%}@media(max-aspect-ratio:1/1){nav{bottom:-25%;gap:1vw;flex-wrap:wrap}button{font-size:2.6vw;padding:3vw 1.6vw}#play{font-size:2.8vw}#pause{bottom:0}}
 #train{position:absolute;top:64%;left:50%;transform:translateX(-50%) skew(-9deg);padding:.7cqw 2cqw}
 #audio{position:absolute;left:2%;bottom:3%;font-size:.9cqw}
@@ -128,7 +128,32 @@ body #stage{right:34vw}body #retry{right:72vw}
  main nav button{font-size:.97cqw;padding:.6cqw}
  main nav button[data-key=j] b:after{content:" / SPACE"}
 }
-main nav{pointer-events:none}main nav button{pointer-events:auto}main #audio,main #pause{z-index:2}</style></head><body><main><canvas width=1280 height=720></canvas><div id=lobby>LOADING ARCADE…</div><button id=play>START DUEL</button><button id=train>PRACTICE</button><button id=audio>SOUND ON</button><aside id=quick><small>QUICK MOVES</small><div><em>Tempest</em><span>← → →　 Low + High</span></div><div><em>Undertow</em><span>→ ← →　 Low + Strike</span></div><div><em>Skyfall</em><span>Strike · Strike · High · Strike · High</span></div></aside><nav></nav><button id=pause>II</button></main><button id=moves>MOVES · M</button><button id=stage hidden>ROOFTOP ⇄</button><button id=retry hidden>RESET · R</button>
+main nav{pointer-events:none}main nav button{pointer-events:auto}main #audio,main #pause{z-index:2}html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
+main,main *{-webkit-touch-callout:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#stick{display:none}
+@media(any-pointer:coarse),(max-width:760px){
+ main nav{grid-template-columns:1fr .8fr .9fr repeat(3, .58fr);grid-template-areas:". . . j u l" ". s . k i o";grid-template-rows:repeat(2,clamp(44px,7.1cqw,74px));bottom:2.3%;gap:.9cqw;padding:0 2cqw}
+ main nav button:is([data-key=a],[data-key=d],[data-key=w]){display:none}
+ main nav button[data-key=s]{width:9.4cqw;min-width:48px;align-self:end;justify-self:start;height:100%}
+ main #audio{left:35%}main #pause{right:44%}
+ main nav button.held{transform:scale(.94);box-shadow:inset 0 0 14px #99faff75}
+ #stick{display:grid;place-items:center;position:absolute;pointer-events:auto;touch-action:none;left:2%;bottom:0;width:clamp(98px,17.4cqw,175px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#38688b88 0 31%,#071930ce 32% 66%,#103358cf 67%);border:2px solid #85d9f7af;box-shadow:0 4px 15px #010713aa,inset 0 0 12px #6cdfff50;color:#c3f6ff;font:900 clamp(9px,1.32cqw,14px) Arial}
+ #stick *{position:absolute;pointer-events:none}
+ #stick span:first-child{top:9%}#stick span:nth-child(2){bottom:9%}
+ #stick i{border:.65em solid transparent;border-right:.9em solid #86ebff;left:0}
+ #stick i:nth-of-type(2){left:auto;right:0;transform:rotate(180deg)}
+ #knob{width:43%;aspect-ratio:1;border:2px solid #affaff;border-radius:50%;background:radial-gradient(circle at 40% 30%,#80eeff,#237ab4 68%,#073252);box-shadow:0 3px 9px #000a,inset 0 0 6px #c1ffff95;transition:transform .09s}
+ #stick.dragging{border-color:#85ffff}
+ #stick.dragging #knob{transition:none;box-shadow:0 0 14px #78ffffaa}
+}
+@media(orientation:portrait) and (any-pointer:coarse), (orientation:portrait) and (max-width:760px){
+ main nav{top:calc(100% + 14vw);bottom:auto;grid-template-columns:36vw repeat(3,1fr);grid-template-areas:". j u l" ". k i o";grid-template-rows:repeat(2,min(16.6vw,10dvh));gap:1.2vw}
+ #stick{width:min(34vw,21dvh,172px);left:2%;bottom:50%;transform:translateY(50%);font-size:min(2.5vw,14px)}
+ main nav button[data-key=s]{position:absolute;grid-area:auto!important;top:-12vw;left:39%;width:22%;height:9vw}
+ main #audio{left:2%}main #pause{right:2%}
+ main nav button{font-size:min(3vw,18px)}
+}
+</style></head><body><main><canvas width=1280 height=720></canvas><div id=lobby>LOADING ARCADE…</div><button id=play>START DUEL</button><button id=train>PRACTICE</button><button id=audio>SOUND ON</button><aside id=quick><small>QUICK MOVES</small><div><em>Tempest</em><span>← → →　 Low + High</span></div><div><em>Undertow</em><span>→ ← →　 Low + Strike</span></div><div><em>Skyfall</em><span>Strike · Strike · High · Strike · High</span></div></aside><nav><div id="stick" role="group" aria-label="Movement stick. Slide up to jump, down to crouch, left or right to move."><span>JUMP</span><span>CROUCH</span><i></i><i></i><div id="knob"></div></div></nav><button id=pause>II</button></main><button id=moves>MOVES · M</button><button id=stage hidden>ROOFTOP ⇄</button><button id=retry hidden>RESET · R</button>
 <button hidden id=motion></button><button hidden id=music></button><dialog id=book>
 <header>GALE &nbsp; / &nbsp; MOVE LIST <button id=close>CLOSE ×</button></header>
 <section>
@@ -726,7 +751,7 @@ function gamepad(){
  if(padOnline&&!pad&&mode==='fight')pause()
  if(padOnline!==!!pad){
   padOnline=!!pad
-  guide.textContent=pad?'MOVES · VIEW':'MOVES · M'
+  updateUtilityLabels()
   for(let [k,v] of Object.entries({j:'A',l:'B',u:'X',w:'Y',s:'RB',k:'LB',i:'RT',o:'R3',a:'◀',d:'▶'}))
    buttons[k].firstChild.textContent=pad?v:keyNames[k]
   if(screen==='select'&&uiReady)show(screen)
@@ -736,12 +761,13 @@ function gamepad(){
  let map=['j','l','u','w','k','s','reset','i','m','p',null,'o','w','down','a','d']
  pad.buttons.forEach((b,i)=>{if((b.pressed||b.value>.55)&&map[i])down.add(map[i])})
  if(pad.axes[1]<-(heldPad.has('w')?.36:.68))down.add('w')
+ if(pad.axes[1]>(heldPad.has('duck')?.38:.67))down.add('duck')
  if(pad.axes[0]<-(heldPad.has('a')?.34:.56))down.add('a')
  if(pad.axes[0]>(heldPad.has('d')?.34:.56))down.add('d')
  }
  for(let k of heldPad)if(!down.has(k))release(k)
  if(book.open)book.scrollTop+=((down.has('down')?1:0)-(down.has('w')?1:0))*8
- for(let k of ['m','p','a','d','k','s','w','u','j','l','i','o','reset','down'])if(down.has(k)&&!heldPad.has(k)){
+ for(let k of ['m','p','a','d','k','s','w','duck','u','j','l','i','o','reset','down'])if(down.has(k)&&!heldPad.has(k)){
  if(screen){
  if(k==='a'||k==='d')menuKey({key:k})
  else if(k==='j'||k==='p')navigate('next')
@@ -915,7 +941,7 @@ function start(training=false){
  unlock();if(fresh)mix?.roundStart()
 }
 function pause(){if(mode==='paused')start();else if(mode==='fight'){mode='paused';mix?.pause();go.textContent='RESUME';go.hidden=false;train.hidden=false;train.textContent='QUIT';pauseBtn.textContent='▶';clearKeys();render()}}
-function clearKeys(){touches.clear();clearMotion();for(let k in keys)release(k);queue=[]}
+function clearKeys(){centerStick();touches.clear();clearMotion();for(let k in keys)release(k);queue=[]}
 go.onclick=()=>start();pauseBtn.onclick=pause
 train.onclick=()=>show('select')
 audioBtn.onclick=()=>{muted=!muted;unlock();mix?.sound();audioBtn.textContent=muted?'SOUND OFF':'SOUND ON'}
@@ -928,6 +954,12 @@ const commands=[
 ]
 let history=[],pending=null,chainMove=null,trainingStage=1,confirmed='',total=0,priorMode='',nowInput=()=>performance.now()
 const book=document.querySelector('#book'),guide=document.querySelector('#moves'),stage=document.querySelector('#stage'),retry=document.querySelector('#retry')
+function updateUtilityLabels(){
+ guide.textContent=padOnline?'MOVES · VIEW':handheld.matches?'MOVES':'MOVES · M'
+ retry.textContent=padOnline?'RESET · LT':handheld.matches?'RESET':'RESET · R'
+}
+updateUtilityLabels()
+handheld.addEventListener('change',updateUtilityLabels)
 function clearMotion(){history=[];pending=null}
 function dash(dir){
  if(P.down||P.stun||P.a||P.y||P.dash>0||dashCD>0||chainMove)return
@@ -973,6 +1005,7 @@ function press(k){
  keys[k]=true;buttons[k]?.classList.add('held')
  if(k==='i'){activate();return}
  if(k==='o'){ascend();return}
+ if(k==='duck')return
  readInput(k,nowInput())
  if(k==='k'){queue=[];parry=hero===5?.205:.16}
  if(k==='w'&&!keys.k&&P.dash<=0&&!P.stun&&!P.down&&!P.a&&!P.y&&!chainMove){P.vy=920;spray(P.x,floor,25,ice)}
@@ -997,14 +1030,14 @@ function toggleBook(){
  if(mode==='ko')return
  priorMode=mode
  if(mode==='fight')pause()
- let labels=padOnline?['A','X','B','Y','LB','RT','◀ ▶']:handheld.matches?['Strike','Low','High','Jump','Guard','Super','← →']:['U','I','O','W','J','K','A D']
+ let labels=padOnline?['A','X','B','Y','LB','RT','◀ ▶']:handheld.matches?['Strike','Low','High','↑','Guard','Super','← →']:['U','I','O','W','J','K','A D']
  let [strike,low,high,jump,guard,superKey,move]=labels
  let entries=[superKey+' / FULL','← → →　'+low+' + '+high,'→ ← →　'+low+' + '+strike,'← ←　 or　 → →',move+' / '+jump,guard,...['jjj','jl','ul','jjll','jjljl'].map(seq=>[...seq].map(k=>({j:strike,u:low,l:high})[k]).join(' '))]
  book.querySelectorAll('strong').forEach((el,i)=>el.textContent=entries[i])
  document.querySelector('#finisher').textContent=ascents[hero].name+'  /  '+(padOnline?'R3':handheld.matches?'ASCEND':'L')
  let notes=book.querySelectorAll('p')
  notes[0].textContent='Tap directions, then press both attacks together within 150 ms. Hits and parries charge your super.'
- notes[2].textContent=padOnline?'Tap each attack as the previous hit lands.':handheld.matches?'Slide between adjacent attack buttons for a pair. Hold a direction with your other thumb.':'U or Space strikes, I strikes low and O kicks high. Tap each attack as the previous hit lands.'
+ notes[2].textContent=padOnline?'Tap each attack as the previous hit lands.':handheld.matches?'Slide up to jump or down to duck high kicks. Flick twice to dash. Slide between adjacent attacks to press a pair.':'U or Space strikes, I strikes low and O kicks high. Tap each attack as the previous hit lands.'
  book.showModal();book.scrollTop=0
 }
 book.oncancel=e=>{e.preventDefault();toggleBook()}
@@ -1022,6 +1055,52 @@ function controls(){
 }
 reset()
 function release(k){keys[k]=false;buttons[k]?.classList.remove('held')}
+// The pad owns one pointer. Its directions use the same input history as the keyboard.
+const stick=document.querySelector('#stick'),knob=document.querySelector('#knob')
+let stickId=null,stickX='',stickY=''
+function stickAxes(x,y){
+ if(stickX!==x&&stickX)release(stickX)
+ if(stickY!==y&&stickY)release(stickY)
+ if(stickX!==x&&x)press(x)
+ if(stickY!==y&&y)press(y)
+ stickX=x;stickY=y
+}
+function centerStick(){
+ stickId=null;stickAxes('','')
+ knob.style.transform='';stick.classList.remove('dragging')
+}
+function trackStick(e){
+ if(e.pointerId!==stickId)return
+ const box=stick.getBoundingClientRect(),r=box.width/2
+ let dx=e.clientX-box.left-r,dy=e.clientY-box.top-r
+ let scale=Math.max(1,Math.hypot(dx,dy)/(r*.68))
+ let x=dx/scale/(r*.68),y=dy/scale/(r*.68)
+ knob.style.transform='translate('+dx/scale+'px,'+dy/scale+'px)'
+ // Hysteresis keeps small changes of angle from triggering extra taps.
+ let v=y<-(stickY==='w'?.45:.66)?'w':y>(stickY==='duck'?.4:.66)?'duck':''
+ let h=x<-(stickX==='a'?.22:.41)?'a':x>(stickX==='d'?.22:.41)?'d':''
+ stickAxes(v==='duck'?'':h,v)
+}
+stick.onpointerdown=e=>{
+ e.preventDefault()
+ if(stickId!==null||mode!=='fight')return
+ stickId=e.pointerId;stick.setPointerCapture(stickId);stick.classList.add('dragging')
+ trackStick(e)
+}
+stick.onpointermove=trackStick
+stick.onpointercancel=stick.onlostpointercapture=stick.onpointerup=e=>{if(e.pointerId===stickId)centerStick()}
+stick.oncontextmenu=e=>e.preventDefault()
+window.addEventListener('orientationchange',clearKeys)
+handheld.addEventListener('change',clearKeys)
+// WebKit may still synthesize page gestures over a canvas. Keep menu taps and guide scrolling native.
+for(let type of ['gesturestart','gesturechange','gestureend','dblclick','touchmove','touchend']){
+ document.addEventListener(type,e=>{
+  if(mode!=='fight'||book.open||!e.cancelable)return
+  if(type==='touchend'&&!e.target.closest('canvas,nav'))return
+  e.preventDefault()
+ },{capture:true,passive:false})
+}
+
 const touches=new Map()
 function finger(id,key){
  let old=touches.get(id)
@@ -1042,8 +1121,8 @@ for(let [k,l] of Object.entries({a:'←',d:'→',w:'JUMP',s:'DASH',j:'STRIKE',u:
  b.onpointercancel=b.onpointerup=b.onlostpointercapture=e=>finger(e.pointerId,null)
  b.oncontextmenu=e=>e.preventDefault()
 }
-const key=e=>({ArrowLeft:'a',ArrowRight:'d',ArrowUp:'w',Shift:'s',' ':'j'}[e.key]||(keyboardActions[e.key.toLowerCase()]??e.key.toLowerCase()))
-onkeydown=e=>{if(screen){menuKey(e);return}let k=key(e);if(e.ctrlKey||e.metaKey||e.altKey||!(buttons[k]||['escape','enter','p','m','r'].includes(k)))return;e.preventDefault();if(e.repeat)return;if(intro&&mode==='fight'&&k==='enter'){intro=0;return}if(k==='m'||(book.open&&k==='escape'))toggleBook();else if(book.open)return;else if(k==='r')retry.click();else if(k==='escape'||k==='p')pause();else if(k==='enter'||(mode==='over'&&k==='j'))start();else if(buttons[k])press(k)}
+const key=e=>({ArrowLeft:'a',ArrowRight:'d',ArrowUp:'w',ArrowDown:'duck',Shift:'s',' ':'j'}[e.key]||(keyboardActions[e.key.toLowerCase()]??e.key.toLowerCase()))
+onkeydown=e=>{if(screen){menuKey(e);return}let k=key(e);if(e.ctrlKey||e.metaKey||e.altKey||!(buttons[k]||k==='duck'||['escape','enter','p','m','r'].includes(k)))return;e.preventDefault();if(e.repeat)return;if(intro&&mode==='fight'&&k==='enter'){intro=0;return}if(k==='m'||(book.open&&k==='escape'))toggleBook();else if(book.open)return;else if(k==='r')retry.click();else if(k==='escape'||k==='p')pause();else if(k==='enter'||(mode==='over'&&k==='j'))start();else if(buttons[k]||k==='duck')press(k)}
 onkeyup=e=>release(key(e));onblur=()=>{clearKeys();if(mode==='fight')pause()}
 function spray(x,y,n,col,hit=false){
  for(let i=0;i<n;i++){let a=rand()*6.28,r=rand()*(hit?980:560);particles.push({x,y,vx:Math.cos(a)*r,vy:hit?Math.sin(a)*r:-rand()*400,l:.1+rand()*.35,col:i%3?col:'#fff',hit})}
@@ -1088,7 +1167,7 @@ function impact(f,o,a){
  if(!a.cmd?.super)power=Math.min(100,power+(f===P?dmg*(hero===8?1.6875:1.35):dmg))
  if(a.cmd?.super){spray(x,y,50,roster[f.id].color,true);cut=.23}
  if(o===E){o.brain.cover=0;o.brain.punish=false}
- o.speed=0;o.hp=Math.max(practice?1:0,o.hp-dmg);o.stun=heavy?.48:.36;o.a=null;o.guard=false;o.pose=6;o.v=f.d*push
+ o.crouched=false;o.speed=0;o.hp=Math.max(practice?1:0,o.hp-dmg);o.stun=heavy?.48:.36;o.a=null;o.guard=false;o.pose=6;o.v=f.d*push
  if(f===P){
  // Repeating a lone low strike must leave a defensive gap, even in the corner.
  if(!practice&&!a.cmd){
@@ -1198,6 +1277,7 @@ function cpuPlan(f,o,dist,dt){
  return 0
 }
 function update(f,o,dt){
+ f.crouched=false
  physics(f,dt)
  let dist=(o.x-f.x)*f.d
  if(f.down||!f.hp){f.pose=f.y?14:f.hp&&f.down<.09?2:15;return}
@@ -1226,7 +1306,8 @@ function update(f,o,dt){
  if(id===k&&f.y&&k==='l')id='fly'
  
  attack(f,id)
- }else if(!f.guard)dir=(+!!keys.d)-(+!!keys.a)
+ }else if(!f.guard&&keys.duck&&!f.y){f.crouched=true;f.pose=2;f.speed=f.run=0;return}
+ else if(!f.guard)dir=(+!!keys.d)-(+!!keys.a)
  }else if(!practice){
  dir=cpuPlan(f,o,dist,dt)
  }else if(f.hp<100&&windowLeft<=0&&!chainMove&&!f.y){f.hp=f.lag=100}
@@ -1251,7 +1332,7 @@ function update(f,o,dt){
  let step=Math.min(Math.max(0,dist-108),reach-(a.travel||0),dt*reach*9.7)
  a.travel=(a.travel||0)+step
  if(step>0){if(step>12){trail(f);wake(f,f.d)}f.x+=step*f.d;if(!f.y)spray(f.x-70*f.d,floor,2,ice)}
- if(!o.down&&!o.inv&&!a.done&&u>=0&&dist-step<173&&Math.abs(f.y-o.y)<(a.m[0]===5?194:133)){a.done=true;impact(f,o,a)}
+ if(!(o.crouched&&a.id==='smash')&&!o.down&&!o.inv&&!a.done&&u>=0&&dist-step<173&&Math.abs(f.y-o.y)<(a.m[0]===5?194:133)){a.done=true;impact(f,o,a)}
  }
  if(u>.072)a.counter=false
  // A connected strike can flow into a valid follow-up. A miss still pays full recovery.

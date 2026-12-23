@@ -16,9 +16,10 @@ Build with Python 3.9 or newer using `python3 build.py`. Open Rainfall-Resonance
 
 | Action | Keyboard | Standard gamepad | Touch |
 |---|---|---|---|
-| Move | A / D or arrows | Left stick or D-pad | Arrows |
-| Jump | W or up | Y | Jump |
-| Dash | S, Shift or double-tap | RB | Dash |
+| Move | A / D or arrows | Left stick or D-pad | Stick left or right |
+| Jump | W or up | Y | Stick up |
+| Crouch | Down arrow | Left stick down | Stick down |
+| Dash | S, Shift or double-tap | RB | Dash or flick twice |
 | Strike | U or Space | A | Strike |
 | Low | I | X | Low |
 | High kick | O | B | High |
@@ -28,6 +29,8 @@ Build with Python 3.9 or newer using `python3 build.py`. Open Rainfall-Resonance
 | Move list | M | View | Moves |
 | Pause | P or Escape | Start | Pause |
 | Reset practice | R | LT | Reset |
+
+On phones, drag the stick with your left thumb and tap or slide across attacks with your right. Return to center before jumping again. Hold down to duck a high kick. Attacking or guarding takes priority over crouching. During a fight, rapid taps and two-finger gestures stay in the game.
 
 Press a controller button to connect. LB and RB select a mode, left and right cycle fighters, A confirms and B goes back. X toggles an unlocked alternate color. In practice use D-pad down to change arena. While paused A resumes, B quits, X toggles music and Y toggles reduced motion. Losing the active pad pauses a match.
 
