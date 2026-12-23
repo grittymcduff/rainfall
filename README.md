@@ -2,13 +2,13 @@
 
 A standalone browser fighter with twenty playable characters, four arenas, arcade progression and stereo sound. Play with a keyboard, touchscreen or standard gamepad.
 
-**[Play Rainfall](https://pixellabarcade.com/games/rainfall)** · **[Download the game](Rainfall-Resonance.html)** · **[Watch gameplay with sound](preview/Circuit-gameplay.mp4)**
+**[Play Rainfall](https://pixellabarcade.com/games/rainfall)** · **[Download the game](Rainfall-Resonance.html)** · **[Watch all 20 Ascensions with sound](preview/Ascensions.mp4)**
 
 On GitHub, open the game file and choose **Download raw file**. Open the downloaded HTML in your browser. Start with Practice for unlimited Super and Ascension charge.
 
 ![Rainfall fighter selection](preview/roster.png)
 
-[Compare all ten returning fighters with the original cast in the Night Market](preview/lineup.jpg)
+[View all 20 Ascension illustrations](preview/Ascensions.jpg) · [Compare all ten returning fighters with the original cast in the Night Market](preview/lineup.jpg)
 
 ## Build from source
 
@@ -41,6 +41,8 @@ Tap left, right, right then I + O for Tempest. Tap right, left, right then I + U
 ## Two meters
 
 Super starts each round at 25%. Deal damage, take damage or parry to build it. Ascension starts each match empty. Land ordinary attacks, command combos or perfect parries to build it. It carries between rounds. Supers and taking damage give no Ascension. A perfect parry is worth 23% or 32% for Bodhi. A typical full Tempest earns about 45%. At 100%, approach your opponent, release guard and trigger Ascension while grounded. It spends the charge even if blocked or missed. One attempt per match. Practice gives both meters unlimited charge.
+
+Ascensions open with a fighter portrait and an illustration unique to that attack. The seven marks below the arena light up on contact. The camera follows the launch, and the knockout score moves to the top of the screen. Landscape touch buttons dim during the automatic sequence and return on recovery. Reduced motion skips the animated artwork.
 
 | Fighter | Super | Ascension |
 |---|---|---|
@@ -86,13 +88,15 @@ Kite through Volt use illustrated combat sheets with the same 16 poses as Relay 
 
 Edit game.html.in or the modules embedded by build.py and rebuild. Install Python Playwright and Chromium for testing. Scripts expect /usr/bin/chromium. The additional preview script requires FFmpeg.
 
+- ascension.js draws the cut-ins, hit effects and result header. The five ascent-art sheets contain four illustrations each in roster order. Their positions and arcs follow the match clock and the last confirmed impact.
+- ascension_test.py checks layer order, the knockout camera, both players, replay, early wins, guard, perfect parry, a miss and reduced motion.
 - circuit_test.py covers the signature techniques, local versus, challenge modes, alternate boss and replay.
 - verify.py checks keyboard mapping, twenty Supers, twenty Ascensions and charge persistence.
 - timing.py checks hit counts, parries, spacing and command timing.
 - test.py exercises the arcade ladder, save and retry, settings and other modes.
 - devices.py uses simulated standard gamepad input and four emulated phone sizes.
 - balance.py runs scripted pressure trials with the original four fighters.
-- film.py renders a 30-second 60 fps stereo showcase with scripted inputs, preset meter values and four arenas. It uses the same mixer and combat events as gameplay, with an offline audio clock aligned to the 120 Hz simulation.
+- film.py renders a 30-second 60 fps stereo showcase with scripted inputs, preset meter values and four arenas. It uses the same mixer and combat events as gameplay, with an offline audio clock aligned to the 120 Hz simulation. Run `python3 film.py --ascensions` for an 82-second reel of all 20 finishers. It starts each clip with a full meter and an opponent at 41 HP and checks for seven hits and a knockout.
 
 ## Resonance audio
 

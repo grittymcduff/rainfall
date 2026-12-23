@@ -55,6 +55,16 @@ with sync_playwright() as pw:
   assert p.evaluate('total===40'),p.evaluate('total')
   for button in ['i','o']:
    p.evaluate('clearKeys();reset()');tap(button);assert p.evaluate('burst>0')
+  # During an automatic Ascension keep buttons usable at their original
+  # locations. Their configured opacity returns when the player recovers.
+  p.evaluate('for(let i=0;i<215;i++)step(1/120);render()')
+  assert p.evaluate("nav.classList.contains('casting')"),p.evaluate('[hero,mode,cinema,castSeat,burst,pulse,P.a?.index]')
+  if w>h:
+   p.wait_for_function('Number(getComputedStyle(nav).opacity)<.12',timeout=3000)
+  else:
+   assert p.evaluate('Number(getComputedStyle(nav).opacity)>.9')
+  p.evaluate('for(let i=0;i<300;i++)step(1/120);render()')
+  p.wait_for_function("!nav.classList.contains('casting')&&Number(getComputedStyle(nav).opacity)>.9",timeout=3000)
   p.tap('#moves')
   assert p.evaluate('book.open')
   p.keyboard.press('Escape')

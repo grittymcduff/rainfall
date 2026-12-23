@@ -173,6 +173,11 @@ main,main *{-webkit-touch-callout:none;-webkit-user-select:none;-webkit-tap-high
 body:has(#layout:not([hidden])) #quick{display:none!important}
 #layout button{position:static}
 #book #skills b{color:#fede90}
+@media(orientation:landscape) and (any-pointer:coarse),(orientation:landscape) and (max-width:760px){
+ main nav{transition:opacity 90ms linear}
+ main nav.casting{opacity:calc(var(--opacity,1) * .08)}
+ main nav.finishing{opacity:0}
+}
 </style></head><body><main><canvas width=1280 height=720></canvas><div id=lobby>LOADING ARCADE…</div><button id=play>START DUEL</button><button id=train>PRACTICE</button><button id=audio>SOUND ON</button><aside id=quick><small>QUICK MOVES</small><div><em>Tempest</em><span>← → →　 Low + High</span></div><div><em>Undertow</em><span>→ ← →　 Low + Strike</span></div><div><em>Skyfall</em><span>Strike · Strike · High · Strike · High</span></div></aside><nav><div id="stick" role="group" aria-label="Movement stick. Slide up to jump, down to crouch, left or right to move."><span>JUMP</span><span>CROUCH</span><i></i><i></i><div id="knob"></div></div></nav><button id=pause>II</button></main><button id=moves>MOVES · M</button><button id=stage hidden>ROOFTOP ⇄</button><button id=retry hidden>RESET · R</button>
 <div id=layout hidden></div><canvas id=showcase hidden width=1280 height=720></canvas><button hidden id=endReplay>EXIT REPLAY</button><button hidden id=motion></button><button hidden id=music></button><dialog id=book>
 <header>GALE &nbsp; / &nbsp; MOVE LIST <button id=close>CLOSE ×</button></header>
@@ -240,6 +245,9 @@ function ascend(){
  if(ascent<100){label(usedAscent?'ASCENSION USED':'ASCENSION  '+Math.floor(ascent)+'%');return}
  if(!practice){ascent=0;usedAscent=true}
  burst=1.18;pulse=2.36;cinema=true;clearMotion();queue=[];P.inv=.16
+ // Keep visual cues on the casting fighter so either seat, replays and
+ // the loopback simulator agree on the direction and the last contact.
+ P.ascentFX={start:t,side:(E.x-640)*P.d<-125?-P.d:P.d,hits:0}
  launchCommand(ascents[hero]);mix?.ability(true)
 }
 let waves=[]
@@ -522,56 +530,7 @@ function emblem(id,age,r,col){
  }
  g.restore()
 }
-function titleBurst(){
- let v=1-burst/1.18,col=roster[hero].color
- rect(0,0,1280,720,'#030411fa')
- if(!reduced){
-  g.save();g.translate(960,348);emblem(hero,v,310+v*78,col);g.restore()
-  for(let i=0;i<36;i++){
-   let x=1280-((i*139+v*1150)%1520),y=85+(i*79)%548
-   rect(x,y,44+i*3,1+i%3,col+'77')
-  }
-  let slide=720*(1-clamp(v*6,0,1))**3
-  g.save();g.translate(-slide,0)
-  g.beginPath();g.moveTo(0,52);g.lineTo(805,52);g.lineTo(568,670);g.lineTo(0,670);g.closePath();g.clip()
-  portrait(hero,false,-60-v*42,48-v*29,872+v*75,630+v*60,skin)
-  g.restore()
- }
- rect(0,47,1280,5,col);rect(0,668,1280,5,col)
- rect(555,274,725,162,'#060616df')
- words(roster[hero].name+'    /    ASCENSION',1220,325,25,col,'right')
- words(ascents[hero].name,1220,403,Math.min(68,940/ascents[hero].name.length),'#fff','right')
- if(!reduced)halo(1280*v,670,145,12,col,1)
-}
-function spectacle(){
- let age=2.36-pulse,col=roster[hero].color
- let f=clamp(age*6,0,1)*clamp(pulse*2.6,0,1),impact=P.a?.cmd?.ultimate?P.a.index:7
- let x=clamp(P.x-78,170,1120),y=315-P.y*.3
- g.save();g.globalAlpha=f
- rect(0,0,1280,720,'#05051ed9')
- g.save();g.translate(x,y);emblem(hero,age,210+Math.min(age,1.4)*71,col);g.restore()
- g.save();g.translate(E.x,floor-E.y-92)
- for(let i=0;i<55;i++){
-  g.rotate(2.4);let d=130+((i*139+age*780)%970)
-  g.fillStyle=i%3?col+'66':'#ffffff8e'
-  g.beginPath();g.moveTo(d,0);g.lineTo(d+140+i*2,-1);g.lineTo(d+100,i%4+1);g.fill()
- }
- g.restore()
- if(impact>=4){
-  let w=impact>=6?107:40
-  halo(E.x,300,w,680,col,.94);halo(E.x,500,442,32,col,.98)
-  for(let k=-2;k<=2;k++){
-   let pts=[]
-   for(let j=0;j<=28;j++){
-    let u=j/28,offset=hero===4?Math.sin(j*38+age*21)*22:Math.sin(age*12+j*.33)*15
-    pts.push([E.x+k*w*(1.5-u)+offset,536*u])
-   }
-   filament(pts,k===0?11:3,col)
-  }
- }
- g.restore()
-}
-
+/*ASCENSION*/
 function faultLine(age){
  let x=P.x,y=floor-P.y-19
  g.save()
@@ -592,7 +551,7 @@ function faultLine(age){
 }
 function specialFX(){
  if(pulse<=0||reduced||burst>0)return
- if(cinema){spectacle();return}
+ if(cinema){if(P.ascentFX)ascensionStage(P,E);return}
  let color=roster[hero].color,x=P.x,y=floor-P.y-90,age=1.4-pulse
  g.save();g.globalAlpha=Math.min(1,pulse*3.6,age*18)
  if(hero>=4){g.translate(x,y);emblem(hero,age,116,color);g.restore();return}
@@ -825,6 +784,7 @@ function cards(zone=false,enemy=false){
  return row(roster.slice(0,zone?4:roster.length).map((r,i)=>'<button '+(enemy&&i===hero?'disabled':'')+' class="card '+(zone?'zone ':'')+((zone?arena:enemy?rival:hero)===i?'pick':'')+'" style="--accent:'+r.color+'" data-do="choose'+i+'"><img '+(skin&&!zone&&!enemy&&i===hero?'style="filter:hue-rotate(150deg) invert(.13) saturate(1.6)"':'')+' src="'+(zone?r.zone:r.img)+'"><span>'+(zone?venues[i]:r.name)+'</span><i>'+(zone?'ARENA 0'+(i+1):enemy&&i===hero?'PLAYER 1':r.role)+'</i></button>').join(''))
 }
 function show(page){
+ nav.classList.remove('casting','finishing')
  wakeMenu()
  if(!screen){mix?.stop();mix?.resume()}
  if(page==='select'&&mix)mix.menu(hero%4)
@@ -1056,6 +1016,10 @@ stage.onclick=()=>{
  retry.click()
 }
 function controls(){
+ // Leave hit targets and stick capture intact. Never dim a defending player's guard.
+ const casting=mode==='fight'&&cinema&&!castSeat&&(burst>0||pulse>0&&(P.a?.cmd?.ultimate||chainMove?.cmd.ultimate))
+ nav.classList.toggle('casting',!!casting)
+ nav.classList.toggle('finishing',mode==='ko'&&finish==='ASCENSION KO')
  motionBtn.hidden=musicBtn.hidden=mode!=='paused'
  let lab=mode==='fight'&&practice
  stage.hidden=retry.hidden=!lab
@@ -1168,14 +1132,16 @@ function impact(f,o,a){
  rings.push({x,y,l:.22,col:block?ice:heavy?'#ffba46':'#fff4c6'})
  spray(x,y,heavy?74:36,block?ice:'#ffb54c',true)
  mix?.hit(f,o,a,block,perfect,heavy,link)
+ if(block&&a.cmd?.super)pulse=a.cmd.ultimate?0:.25
  if(perfect){if(o.id===13)o.hp=Math.min(100,o.hp+5);if(versus()){
    other.power=Math.min(100,other.power+30);if(!other.usedAscent)other.ascent=Math.min(100,other.ascent+(o.id===5?32:23))
    chainMove=null;queue=[];route=''
   }else{charge(hero===5?32:23);power=Math.min(100,power+30)}f.stun=.73;f.a=null;f.v=-f.d*400;label('PERFECT PARRY');cut=.24;return}
- if(block){if(f.id===18&&a.id==='j')o.hp=Math.max(1,o.hp-2);if(a.cmd?.super)pulse=.25;if(a.cmd?.ultimate){pulse=.25;label('ASCENSION BLOCKED')}if(f===P){route='';queue=[];if(!o.a){
+ if(block){if(f.id===18&&a.id==='j')o.hp=Math.max(1,o.hp-2);if(a.cmd?.ultimate)label('ASCENSION BLOCKED');if(f===P){route='';queue=[];if(!o.a){
  ai=Math.min(ai,.115)
  if(o.brain.cover>0){o.brain.cover=0;o.brain.punish=true}
  }}if(!o.a)o.v=f.d*(o.id===15?240:480);return}
+ if(a.cmd?.ultimate)f.ascentFX={...f.ascentFX,hits:a.index+1,hit:t,x,y}
  if(f===P&&f.id===19&&a.id==='j')dashCD=0
  if(f===P&&!a.cmd?.super)charge((Math.min(o.hp,dmg)*.84+1.6)*(hero===4?1.2:1))
  if(!a.cmd?.super)power=Math.min(100,power+(f===P?dmg*(hero===8?1.6875:1.35):dmg*(hero===16?1.5:1)))
@@ -1356,7 +1322,7 @@ function update(f,o,dt){
  // A connected strike can flow into a valid follow-up. A miss still pays full recovery.
  let cancel=f===P&&a.done&&((chainMove&&u>=Math.max(.058,a.m[3]*.74))||
    (!a.cmd&&route===a.id&&queue.length&&moves[route+queue[0].k]&&u>=(a.id==='jjl'?.108:.078)))
- if(cancel||u>a.m[3]*(f.id===12&&!a.done&&a.m[0]===13?.54:1)){f.a=null;if(!a.done&&f===P){route='';if(a.cmd?.super){pulse=.24;label('MISSED')}}}
+ if(cancel||u>a.m[3]*(f.id===12&&!a.done&&a.m[0]===13?.54:1)){f.a=null;if(!a.done&&f===P){route='';if(a.cmd?.super){pulse=a.cmd.ultimate?0:.24;label('MISSED')}}}
 }
 function step(dt){
  if(!practice&&!screen&&!replaying&&(mode==='fight'||mode==='ko')&&(recordTime-=dt)<=0){
@@ -1373,8 +1339,14 @@ function step(dt){
  if(freeze>0){freeze-=dt;return}
  cut=Math.max(0,cut-dt)
  if(mode==='ko'){
+ pulse=Math.max(0,pulse-dt)
  delay-=dt
- for(let f of [P,E]){physics(f,dt*(delay>1.6?.45:1));f.pose=f.hp===0?(f.y?14:15):f.y?2:0}
+ for(let f of [P,E]){
+  physics(f,dt*(delay>1.6?.45:1))
+  if(!f.hp)f.pose=f.y?14:15
+  else if(finish!=='ASCENSION KO')f.pose=f.y?2:0
+  else if(delay<2.14)f.pose=f.y?(f.vy<-460?1:19):f.land?2:0
+ }
  if(delay<=0){
  if(Math.max(...wins)>=(extras.includes(kind)?1:2)||finish==='DRAW'){
  result();return
@@ -1403,7 +1375,7 @@ function step(dt){
  let air=clamp(Math.max(P.y,E.y)/170,0,1)
  let target=1+(.112*clamp((530-E.x+P.x)/380,0,1)+(cut>0?.085:0))*(1-air*.85)
  pan+=((P.x+E.x)/2-pan)*(1-Math.exp(-dt*12))
- if(mode==='ko'&&delay>1.55)target=1.56
+ if(mode==='ko'&&delay>1.55)target=finish==='ASCENSION KO'?1.24-air*.24:1.56
  if(reduced)target=1
  zoom+=(target-zoom)*dt*8
 }
@@ -1416,6 +1388,12 @@ function drawF(f,alpha=1){
  let i=f.pose%8+(f.id%2?8:0),newPose=f.pose>=8
  let sy=f.id>=2?(newPose?[294,291,293,274,542,605,554,605,921,921,921,901,1173,1236,1186,1238]:[292,288,293,291,604,608,610,607,917,920,921,916,1250,1249,1249,1251])[i]:(newPose?[294,291,293,271,548,606,552,604,921,919,921,895,1175,1234,1184,1233]:[288,282,290,287,600,607,608,606,917,918,921,918,1247,1241,1246,1248])[i],top=[0,310,622,925][i>>2],h=sy-top,s=.665
  g.save();g.translate(f.x,floor-f.y);g.scale(f.d,1);g.globalAlpha=alpha
+ // Recoil from an airborne finisher opens a gap between the two silhouettes
+ // during hit stop. Keep the real contact point and landing unchanged.
+ if(mode==='ko'&&finish==='ASCENSION KO'&&f.hp&&f.ascentFX&&!reduced){
+  const recoil=clamp((t-f.ascentFX.hit)/.082,0,1)*clamp(f.y/120,0,1)
+  g.translate(-clamp(166-E.x+P.x,0,54)*recoil,0)
+ }
  if(f.stun&&f.pose===6&&!reduced)g.rotate(-Math.min(.26,Math.abs(f.v)*.00018))
 
  if(f.pose===12)g.translate(0,-35)
@@ -1503,10 +1481,15 @@ function render(){
  if(screen)return
  controls();if(reduced){shake=0;flash=0}
  g.save()
- let dx=clamp(640-pan*zoom,1280*(1-zoom),0)
- g.translate(dx+Math.sin(105*t)*shake*.52,-392*(zoom-1)+Math.cos(91*t)*shake*.32);g.scale(zoom,zoom)
- if(!reduced&&cut>0&&zoom>1.052){g.translate(640,392);g.rotate(.017*Math.sin(cut*11));g.translate(-640,-392)}
- arenaArt(g,arena)
+ const resultShot=mode==='ko'&&finish==='ASCENSION KO'
+ const ascending=resultShot||cinema&&pulse>0&&!burst
+ if(ascending)ascensionCamera()
+ else{
+  let dx=clamp(640-pan*zoom,1280*(1-zoom),0)
+  g.translate(dx+Math.sin(105*t)*shake*.52,-392*(zoom-1)+Math.cos(91*t)*shake*.32);g.scale(zoom,zoom)
+  if(!reduced&&cut>0&&zoom>1.052){g.translate(640,392);g.rotate(.017*Math.sin(cut*11));g.translate(-640,-392)}
+  arenaArt(g,arena)
+ }
  drawProps();if(!reduced&&round===3&&arena===0){rect(0,0,1280,720,'#4d0f4655');if(t%4<.125)rect(0,0,1280,720,'#eaeaff77')}
  for(let f of [P,E]){
  g.fillStyle='#010d2099';g.beginPath();g.ellipse(f.x,floor,100,11,0,0,7);g.fill()
@@ -1514,7 +1497,12 @@ function render(){
  }
  for(let f of ghosts)drawF(f,f.l*2.2)
  if(castSeat&&pulse)seat2(specialFX);else specialFX();if(!reduced)for(let w of waves)groundBurst(w)
- fragments();signatureTrail(P);signatureTrail(E);drawF(P);drawF(E)
+ fragments();signatureTrail(P);signatureTrail(E)
+ if(ascending){
+  g.save();drawImpacts();g.restore()
+  if(flash)rect(0,0,1280,720,'rgba(255,255,255,'+flash*.55+')')
+ }
+ if(ascending&&!castSeat){drawF(E);drawF(P)}else{drawF(P);drawF(E)}
  if(!reduced)for(let f of [P,E])if(f.hp<39&&f.hp>0&&Math.sin(t*9+f.id)>.4){
   let x=f.x-f.d*32,y=floor-f.y-112
   for(let i=0;i<8;i++){
@@ -1548,11 +1536,11 @@ function render(){
  }
  if(r>.29)rect(X,640-Y*.84,2+r*3,3,'#ffbe57')
  }
- drawImpacts()
+ if(!ascending)drawImpacts()
  g.restore()
- if(mode==='ko')finisherFX()
- if(flash)rect(0,0,1280,720,'rgba(255,255,255,'+flash+')')
+ if(flash&&!ascending)rect(0,0,1280,720,'rgba(255,255,255,'+flash+')')
  let shade=g.createLinearGradient(0,0,0,720);shade.addColorStop(0,'#020916ee');shade.addColorStop(.27,'#04102200');shade.addColorStop(.76,'#01071800');shade.addColorStop(1,'#020816f5');rect(0,0,1280,720,shade)
+ if(resultShot){ascensionResult();return}
  for(let f of [P,E]){
  let col=f===P?ice:red
  g.save();if(f===E){g.translate(1280,0);g.scale(-1,1)}g.transform(1,0,-.32,1,20,0)
@@ -1573,21 +1561,22 @@ function render(){
  words(mode==='ready'?'T E M P E S T    /    0 3':mode==='paused'?'R A I N F A L L':wins.join('   /   ')+'      BEST COMBO   '+best,640,218,21,ice)
  words(title,640,324,104)
  }else if(mode==='ko'&&(finish!=='K.O.'||delay>1.44||delay<.13)){words(finish,640,261,86);words(wins.join('   /   '),640,313,29,ice);if(lastBlow)words(lastBlow.toUpperCase(),640,190,26,'#ffdf93')}
- else if(mode==='fight'&&life>0)words(call,640,176,call.length>20?27:36,call.startsWith('COUNTER')?'#ffbc87':ice)
- if(!intro&&mode==='fight'&&route&&route!=='fly'){
+ else if(mode==='fight'&&!ascending&&life>0)words(call,640,176,call.length>20?27:36,call.startsWith('COUNTER')?'#ffbc87':ice)
+ if(!ascending&&!intro&&mode==='fight'&&route&&route!=='fly'){
  let special=[...commands,...arts,...ascents,...skills[hero]].find(c=>route.startsWith(c.code))
  words(special?special.name:[...route].map(k=>keyNames[k]).join('  '),68,151,30,ice,'left')
  rect(68,162,132*clamp(windowLeft/.37,0,1),4,ice)
  }
  rect(0,593,1280,127,'#020917b0')
- powerHUD();if(versus())versusHud();if(kind==='trials'&&mode==='fight'){
+ powerHUD();if(versus())versusHud();if(!ascending&&kind==='trials'&&mode==='fight'){
  words(trial===7?'TRIALS CLEAR   /   '+roster[hero].name:'TRIAL '+(trial+1)+' / 7     '+trials()[trial][1],640,207,23,'#ffdd77')
- }else if(practice&&mode==='fight'){
+ }else if(!ascending&&practice&&mode==='fight'){
  const labels={...keyNames,a:'←',d:'→',w:'↑',lu:commandLabels()[0],ju:commandLabels()[1]}
  words(history.map(e=>labels[e.k]||e.k.toUpperCase()).join('  ')||'INPUT HISTORY',65,211,22,ice,'left')
  words((confirmed?confirmed+'    /    ':'')+total+' DAMAGE',65,240,16,'white','left')
  }
- if(matchMedia('(any-pointer:coarse), (max-width:760px)').matches&&innerWidth>innerHeight){
+ if(ascending)ascensionMeter(castSeat?E:P)
+ else if(matchMedia('(any-pointer:coarse), (max-width:760px)').matches&&innerWidth>innerHeight){
  words(practice?'← → →   LOW + HIGH':'RAINFALL   /   SURGE',558,602,17,ice)
  }else if(mode==='ready'||practice||mode==='paused'){
  words('← → →   '+commandLabels()[0]+'   TEMPEST',389,626,20,ice)
@@ -1612,7 +1601,7 @@ function keySheet(source,dest){
  for(let i=0;i<p.length;i+=4){let k=p[i+1]-Math.max(p[i],p[i+2]);if(k>24){p[i+3]=255-Math.min(255,(k-24)*1.6);p[i+1]-=k}}
  a.putImageData(im,0,0)
 }
-Promise.all([faces,atlas,extra,bg,foundry,artA,artB,scenery,links,footwork,sprint,expansionFaces,...extraSheets,...divisionFaces,...combatSheets].map(i=>i.decode())).then(()=>{
+Promise.all([faces,atlas,extra,bg,foundry,artA,artB,scenery,links,footwork,sprint,expansionFaces,...extraSheets,...divisionFaces,...combatSheets,...ascentArt].map(i=>i.decode())).then(()=>{
  extraSheets.forEach((im,i)=>keySheet(im,extraDraw[i]));keySheet(footwork,kicks);keySheet(sprint,strides);keySheet(links,transitions);keySheet(atlas,atlasCanvas);keySheet(extra,second);keySheet(artA,newA);keySheet(artB,newB);portraits();uiReady=true;show("select");requestAnimationFrame(loop)
 })
 </script></body></html>

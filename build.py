@@ -18,11 +18,13 @@ assets = {'NEWFACES': '0148', 'FIGHTER0': 'a1f1', 'FIGHTER1': '3888', 'FIGHTER2'
     "ROSTERTWO": "25dd",
     "NEWSCENES": "1e1a",
 }
+for i in range(5):
+    assets[f"ASCENT_ART_{i}"] = f"ascent-art-{i}"
 for name in "kite anvil mantis halo cobra bison nova wraith thorn volt".split():
     assets["POSE_" + name.upper()] = name
 html = (root / "game.html.in").read_text(encoding="utf-8")
 import json
-for module in ("circuit","versus","modes","network","polish"):
+for module in ("circuit","versus","modes","network","polish","ascension"):
     html = html.replace("/*"+module.upper()+"*/", (root / (module+".js")).read_text())
 audio = root / "audio"
 def encoded(path):

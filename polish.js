@@ -41,23 +41,8 @@ for(let type of ['pointerdown','keydown'])window.addEventListener(type,e=>{
  if(wakeMenu()){e.stopImmediatePropagation();e.preventDefault()}
  if(!prefs.hidden&&type==='keydown'){if(e.key==='Escape')document.querySelector('#doneLayout').click();e.stopImmediatePropagation()}
 },true)
-function finisherFX(){
- if(reduced||finish!=='ASCENSION KO')return
- const f=P.hp>0?P:E,col=roster[f.id].color
- const age=2.4-delay
- g.save();rect(0,0,1280,720,'#010416bb')
- g.translate(640,345);emblem(f.id,age,180+age*70,col)
- for(let i=0;i<4;i++){
-  let rad=clamp(age*540-130*i,0,1500)
-  if(rad<=0)continue
-  g.strokeStyle=col;g.lineWidth=9-i*2;g.globalAlpha=Math.max(0,1-rad/780)
-  g.beginPath();g.arc(0,0,rad,0,6.29);g.stroke()
- }
- g.restore()
- if(age>.44){portrait(f.id,f===E,296,306,688,189,f.echo);rect(296,489,688,7,col)}
-}
 function signatureTrail(f){
- if(!f.a?.cmd?.super||reduced||burst)return
+ if(!f.a?.cmd?.super||f.a.cmd.ultimate||reduced||burst)return
  const id=f.id,age=f.a.t/Math.max(.01,f.a.wind),p=clamp(age*.95,0,1)
  const colors=[roster[id].color,'#fbffff']
  g.save();g.translate(f.x,floor-f.y-105);g.scale(f.d,1)
