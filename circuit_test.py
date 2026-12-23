@@ -9,13 +9,30 @@ with sync_playwright() as pw:
  server=ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler)
  threading.Thread(target=server.serve_forever,daemon=True).start()
  p.goto(f'http://127.0.0.1:{server.server_port}/Rainfall-Resonance.html')
- p.wait_for_selector('[data-do=choose9]',timeout=12000)
+ p.wait_for_selector('[data-do=choose19]',timeout=12000)
  p.screenshot(path='circuit.png')
- for i in range(0,10,2):
-  p.evaluate(f"kind='practice';hero={i};rival={i+1};arena=2;begin();render()")
+ for i in range(10):
+  p.evaluate(f"kind='practice';hero={i};rival={i+10};arena=2;begin();render()")
   p.screenshot(path=f'pair{i}.png')
  print(p.evaluate("""()=>{
- if(roster.length!==10||[skills,arts,ascents,tales].some(arr=>arr.length!==roster.length))throw Error('roster mismatch')
+ if(roster.length!==20||[skills,arts,ascents,tales].some(arr=>arr.length!==roster.length))throw Error('roster mismatch')
+ if(new Set(roster.map(r=>r.img)).size!==20||combatSheets.length!==10)throw Error('missing artwork')
+ const tile=surface();tile.width=tile.height=320
+ const ctx=tile.getContext('2d',{willReadFrequently:true})
+ for(const [id,image] of combatSheets.entries()){
+  if(image.width!==1280||image.height!==1280)throw Error('sheet '+id)
+  for(let pose=0;pose<16;pose++){
+   ctx.clearRect(0,0,320,320)
+   ctx.drawImage(image,pose%4*320,(pose>>2)*320,320,320,0,0,320,320)
+   const data=ctx.getImageData(0,0,320,320).data
+   let count=0,bottom=0
+   for(let pixel=0;pixel<320*320;pixel++)if(data[pixel*4+3]>128){
+    count++;bottom=Math.floor(pixel/320)
+    if(pixel%320===0||pixel%320===319||bottom===0)throw Error('clipped art '+id+' / '+pose)
+   }
+   if(count<8000||bottom!==314)throw Error('frame '+id+' / '+pose+' '+count+' '+bottom)
+  }
+ }
  for(let i=0;i<roster.length;i++){
   hero=i
   for(alternate of [true,false]){
@@ -31,14 +48,14 @@ with sync_playwright() as pw:
    if(total<16)throw Error('damage '+cmd.name+' '+total)
   }
  }
- return '30 techniques OK'
+ return '60 techniques OK'
  }"""))
  print(p.evaluate("""()=>{
  const tick=n=>{while(n-->0)step(1/120)}
  function check(v,name){if(!v)throw Error(name)}
- show('select');navigate('choose19');check(hero===9,'retired id')
- navigate('local');navigate('choose9');navigate('next');navigate('choose0');navigate('next');navigate('next')
- check(P.id===9&&E.id===0,'roster')
+ show('select');navigate('choose19');check(hero===19,'last fighter')
+ navigate('local');navigate('choose19');navigate('next');navigate('choose10');navigate('next');navigate('next')
+ check(P.id===19&&E.id===10,'roster')
  intro=0;P.x=530;E.x=730;other.power=100
  secondInput('i',true);secondInput('i',false);render()
  check(other.power===0&&power===25&&castSeat,'independent meters')

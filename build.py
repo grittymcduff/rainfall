@@ -4,6 +4,8 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent
 assets = {'NEWFACES': '0148', 'FIGHTER0': 'a1f1', 'FIGHTER1': '3888', 'FIGHTER2': '5eae', 'FIGHTER3': 'ad48', 'FIGHTER4': '7eaf', 'FIGHTER5': 'ccd9'} | {
+    "FACEBOARD_A": "division-0",
+    "FACEBOARD_B": "division-1",
     "KEYART": "c758",
     "LINKS": "e7cd",
     "KICKART": "79f7",
@@ -16,6 +18,8 @@ assets = {'NEWFACES': '0148', 'FIGHTER0': 'a1f1', 'FIGHTER1': '3888', 'FIGHTER2'
     "ROSTERTWO": "25dd",
     "NEWSCENES": "1e1a",
 }
+for name in "kite anvil mantis halo cobra bison nova wraith thorn volt".split():
+    assets["POSE_" + name.upper()] = name
 html = (root / "game.html.in").read_text(encoding="utf-8")
 import json
 for module in ("circuit","versus","modes","network","polish"):

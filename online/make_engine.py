@@ -15,7 +15,7 @@ function scoreTrial(){}
 function wireInput(){return false}
 function clearKeys(){keys={};other.keys={};queue=[];other.queue=[];clearMotion()}
 ''',piece('let keys={}','const train='),piece('const arts=[','let music=true'),piece('function resetStage','function drawProps'),
-piece('const roster=[','/*CIRCUIT*/'),(root/'circuit.js').read_text(),piece('const skills','const lobby='),piece('function boss()','function enemyName'),
+piece('const roster=[','/*CIRCUIT*/'),(root/'circuit.js').read_text(),piece('addFinishers(10,','const lobby='),piece('function boss()','function enemyName'),
 (root/'versus.js').read_text(),piece('function fighter(x,d)','function start(training'),piece('const commands=[','const book='),piece('function clearMotion','function toggleBook'),piece('function release(k)','// The pad owns'),piece('function spray(','function rect(x,y,w,h,col)'),'''
 kind='online';screen='';hero=left;rival=right;arena=zone;reset();mode='fight';nowInput=()=>tick*1000/120
 // Store a short history of combat state. Re-run late input at its original tick.

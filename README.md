@@ -1,12 +1,14 @@
 # Rainfall · Resonance
 
-A standalone browser fighter with ten playable characters, four arenas, arcade progression and stereo sound. Play with a keyboard, touchscreen or standard gamepad.
+A standalone browser fighter with twenty playable characters, four arenas, arcade progression and stereo sound. Play with a keyboard, touchscreen or standard gamepad.
 
-**[Play Rainfall](https://pixellabarcade.com/games/rainfall)** · **[Download the game](Rainfall-Resonance.html)** · **[Watch gameplay with sound](preview/Resonance-gameplay.mp4)**
+**[Play Rainfall](https://pixellabarcade.com/games/rainfall)** · **[Download the game](Rainfall-Resonance.html)** · **[Watch gameplay with sound](preview/Circuit-gameplay.mp4)**
 
 On GitHub, open the game file and choose **Download raw file**. Open the downloaded HTML in your browser. Start with Practice for unlimited Super and Ascension charge.
 
 ![Rainfall fighter selection](preview/roster.png)
+
+[Compare all ten returning fighters with the original cast in the Night Market](preview/lineup.jpg)
 
 ## Build from source
 
@@ -52,6 +54,16 @@ Super starts each round at 25%. Deal damage, take damage or parry to build it. A
 | Ronin | Red Moon | Scarlet Eclipse |
 | Sol | Sunburst | Solar Flare |
 | Abyss | Riptide | Event Horizon |
+| Kite | Wing Shear | Sky Cathedral |
+| Anvil | Pile Driver | Molten Core |
+| Mantis | Scissor Lock | Jade Execution |
+| Halo | Light Wheel | Crown of Dawn |
+| Cobra | Fang Rush | Venom Cascade |
+| Bison | Stampede | Redline Impact |
+| Nova | Ion Trail | Blue Supernova |
+| Wraith | Void Step | Night Procession |
+| Thorn | Bramble Break | Emerald Ruin |
+| Volt | Arc Reactor | Thunder Circuit |
 
 Each fighter also has three signature techniques. Tap ← ← →, → → ← or ← → ← followed by Strike + High within the chord window. Open Moves to see their names. The inputs are literal screen directions, including for player two.
 
@@ -70,15 +82,17 @@ Online matchmaking stays off on the public site. For the loopback-only test serv
 
 ## Source and verification
 
+Kite through Volt use illustrated combat sheets with the same 16 poses as Relay through Abyss. Each sheet is a transparent WebP with four rows of four 320 × 320 cells. Art is centered at x = 160 with the feet on the y = 315 baseline. The two division portrait sheets supply character selection, the showcase and cinematic close-ups.
+
 Edit game.html.in or the modules embedded by build.py and rebuild. Install Python Playwright and Chromium for testing. Scripts expect /usr/bin/chromium. The additional preview script requires FFmpeg.
 
 - circuit_test.py covers the signature techniques, local versus, challenge modes, alternate boss and replay.
-- verify.py checks keyboard mapping, ten Supers, ten Ascensions and charge persistence.
+- verify.py checks keyboard mapping, twenty Supers, twenty Ascensions and charge persistence.
 - timing.py checks hit counts, parries, spacing and command timing.
 - test.py exercises the arcade ladder, save and retry, settings and other modes.
 - devices.py uses simulated standard gamepad input and four emulated phone sizes.
 - balance.py runs scripted pressure trials with the original four fighters.
-- film.py renders a 20-second 60 fps stereo showcase with scripted inputs, preset meter values and four arenas. It uses the same mixer and combat events as gameplay, with an offline audio clock aligned to the 120 Hz simulation.
+- film.py renders a 30-second 60 fps stereo showcase with scripted inputs, preset meter values and four arenas. It uses the same mixer and combat events as gameplay, with an offline audio clock aligned to the 120 Hz simulation.
 
 ## Resonance audio
 
@@ -90,4 +104,4 @@ The mix drops behind impacts and clears space for the Ascension call, the fighte
 
 Use mixer.js to change playback, scheduling and levels. The HTML build script embeds the ready-to-use assets in audio/. Regeneration is optional. Run python3 compose.py with NumPy, SciPy and FFmpeg with libmp3lame and Flite enabled to rebuild the deterministic effects, score and ambience, then python3 build.py. The processed announcer uses the local CMU Flite RMS synthetic voice. No remote audio service or streaming is required.
 
-Run python3 audio_test.py to check real-time output in Chromium, mute, music-only toggle, pause and offline peaks for ten Ascension signatures. Run python3 film.py --audio to render the scripted audio and event timeline without encoding video. Full film.py also produces the MP4 with stereo AAC. audio_test.py and film.py start short-lived loopback servers for the browser tests.
+Run python3 audio_test.py to check real-time output in Chromium, mute, music-only toggle, pause and offline peaks for twenty Ascension signatures. Run python3 film.py --audio to render the scripted audio and event timeline without encoding video. Full film.py also produces the MP4 with stereo AAC. audio_test.py and film.py start short-lived loopback servers for the browser tests.

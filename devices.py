@@ -6,7 +6,7 @@ with sync_playwright() as pw:
  p.set_content(open('Rainfall-Resonance.html').read().replace('requestAnimationFrame(loop)','void 0'))
  p.wait_for_selector('[data-do=arcade]')
  p.screenshot(path='phone-menu.png')
- for k in ['practice','next','next','next']:p.tap('[data-do='+k+']')
+ for k in ['choose19','practice','next','choose12','next','next']:p.tap('[data-do='+k+']')
  p.evaluate('render()')
  c=p.context.new_cdp_session(p)
  def touch(action,keys):
@@ -60,11 +60,13 @@ with sync_playwright() as pw:
   p.keyboard.press('Escape')
   assert p.evaluate('!book.open')
  print(p.evaluate("""()=>{
- show('select');kind='arcade'
+ kind='arcade';hero=0;show('select')
  let pad={mapping:'standard',axes:[0,0],buttons:Array.from({length:17},()=>({pressed:false}))}
  Object.defineProperty(navigator,'getGamepads',{value:()=>pad?[pad]:[]})
  function tap(...n){for(let j of n)pad.buttons[j].pressed=true;gamepad();for(let j of n)pad.buttons[j].pressed=false;gamepad()}
- tap(4);tap(15);tap(0);tap(0);tap(0)
+ tap(4);if(kind!=='local')throw Error('local versus')
+ tap(4);tap(14);if(hero!==19)throw Error('wrap to Volt')
+ tap(15);tap(15);tap(0);tap(0);tap(0)
  if(!practice||hero!==1||mode!=='fight')throw Error('menu')
  pad.axes[1]=1;gamepad();if(!keys.duck)throw Error('crouch')
  pad.axes[1]=0;gamepad();if(keys.duck)throw Error('release')

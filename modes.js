@@ -8,7 +8,12 @@ const tales=[
  'Vesper leaves a false trail across the rooftops.','Titan holds the gate until the last train passes.',
  'Relay wakes a thousand silent terminals.','Bodhi opens the mountain sanctuary to the city.',
  'Rime saves the old market beneath a shield of ice.','Ronin lays the borrowed blade at the shrine.',
- 'Sol leads the night watch into daylight.','Abyss returns the drowned quarter to the surface.'
+ 'Sol leads the night watch into daylight.','Abyss returns the drowned quarter to the surface.',
+ 'Kite flies a message beyond the storm.','Anvil reforges the bridge across the caldera.',
+ 'Mantis severs the cables binding the city.','Halo lights a path through the ash.',
+ 'Cobra leaves the antidote on the palace steps.','Bison clears the blockade at first light.',
+ 'Nova brings the orbital station back online.','Wraith finally casts a shadow.',
+ 'Thorn plants a forest in the broken foundry.','Volt restarts the midnight express.'
 ]
 const trials=()=>[['jjj','STRIKE × 3'],['ul','LOW • HIGH'],['jjljl','STRIKE × 2 • HIGH • STRIKE • HIGH'],
  ...skills[hero].map((v,i)=>[v.code.repeat(v.steps.length),['← ← →','→ ← ←','← → ←'][i]+'   STRIKE + HIGH']),['xxxxxxx','← → →   LOW + HIGH']]

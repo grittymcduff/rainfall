@@ -108,18 +108,18 @@ body #stage{right:34vw}body #retry{right:72vw}
 }
 @media(any-pointer:coarse){main nav button:hover:not(.held):not(.lit){background:#05152fc4}}
 #lobby:is([data-page=select],[data-page=opponent]){padding:1.2cqw 4cqw}
-#lobby .row:has(.card:not(.zone)){display:grid;grid-template-columns:repeat(5,15.8cqw);gap:.8cqw}
+#lobby .row:has(.card:not(.zone)){display:grid;grid-template-columns:repeat(10,8.45cqw);gap:.8cqw}
 #lobby .card:not(.zone){width:100%;min-height:0;padding:0}
-#lobby .card:not(.zone) img{height:10cqw}
-#lobby .card:not(.zone) span{font-size:1.5cqw;padding:.28cqw}
-#lobby .card:not(.zone) i{font-size:.86cqw;padding:.36cqw 0}
+#lobby .card:not(.zone) img{height:10.35cqw;object-position:86% 28%}
+#lobby .card:not(.zone) span{font-size:1.34cqw;padding:.28cqw}
+#lobby .card:not(.zone) i{font-size:.69cqw;padding:.36cqw 0}
 #lobby:is([data-page=select],[data-page=opponent]) h1{font-size:3.9cqw;margin:.24cqw}
 #lobby .card.pick:not(.zone){transform:skew(-4deg);outline:2px solid var(--accent);outline-offset:1px}
 @media(orientation:portrait){
  #lobby:is([data-page=select],[data-page=opponent]){gap:1.3dvh}
  #lobby:is([data-page=select],[data-page=opponent]) h1{font-size:7vw}
- #lobby .row:has(.card:not(.zone)){grid-template-columns:repeat(2,41vw);gap:1.2dvh 2vw}
- #lobby .card:not(.zone) img{height:7.4dvh}
+ #lobby .row:has(.card:not(.zone)){grid-template-columns:repeat(4,20.8vw);gap:1.2dvh 2vw}
+ #lobby .card:not(.zone) img{height:7dvh;object-position:70% 28%}
  #lobby .card:not(.zone) span{font-size:3.1vw}
  #lobby .card:not(.zone) i{display:none}
 }
@@ -323,16 +323,17 @@ function fragments(){
   g.restore()
  }
 }
+// The two portrait formats are 3 x 2 and 2 x 2. Inset each cell to keep
+// neighboring panels out of wide crops during a Super or an Ascension.
+function paintFace(ctx,id,x,y,w,h){
+ const [image,first,columns]=id>=16?[divisionFaces[1],16,2]:id>=10?[divisionFaces[0],10,3]:id>=4?[expansionFaces,4,3]:[faces,0,2]
+ const n=id-first,cell=image.naturalWidth/columns,size=cell-8,sh=Math.min(size,size*h/w)
+ ctx.drawImage(image,n%columns*cell+4,Math.floor(n/columns)*cell+4+(size-sh)*.42,size,sh,x,y,w,h)
+}
 function portrait(id,flip,x,y,w,h,echo=false){
  g.save();g.translate(x+(flip?w:0),y);if(flip)g.scale(-1,1)
  if(echo)g.filter='hue-rotate(150deg) invert(.13) saturate(1.6)'
- if(id>=4){
-  let n=id-4,sh=504*h/w
-  g.drawImage(expansionFaces,4+512*(n%3),4+512*Math.floor(n/3)+(504-sh)*.42,504,sh,0,0,w,h)
-  g.restore();return
- }
- let sh=620*h/w
- g.drawImage(faces,4+627*(id%2),4+627*(id>>1)+(620-sh)*.4,620,sh,0,0,w,h)
+ paintFace(g,id,0,0,w,h)
  g.restore()
 }
 function splash(){
@@ -406,17 +407,75 @@ function bolt(x,y,dx,dy,bow,age,seed,w){
   filament([[a-dx*.21+nx*k,b-dy*.21+ny*k],[a-dx*.11+nx*k*.3,b-dy*.11+ny*k*.3],[a-dx*.07+nx*k*.51,b-dy*.07+ny*k*.51],[a,b]],.67,'#ffd765')
  }
 }
-// Draw the ten signatures in local space. All animation uses simulation time.
+// One radial element per spoke, in local coordinates. Keep a clear space
+// around the fighter so each silhouette reads through the effects.
+function signatureSpoke(id,i,h,age,col){
+ const sway=Math.sin(age*6+i*1.7)
+ if(id===19){
+  // Volt's arc has a fork and a white-hot center.
+  const bend=h*(.08+sway*.04),tip=-h*(1+.12*Math.sin(age*18+i))
+  filament([[0,-h*.31],[bend,-h*.59],[-bend*.6,-h*.54],[bend*.67,-h*.84],[0,tip]],2.8,col)
+  if(i%2)filament([[-bend*.6,-h*.54],[-bend*1.3,-h*.7],[-bend,-h*.88]],1.1,'#6ddfff')
+  return
+ }
+ if(id===16||id===17){
+  // Nova's comets orbit outwards. Wraith's trails spiral inwards.
+  const trail=[],nova=id===16
+  for(let j=0;j<=18;j++){
+   const u=j/18,a=u*(nova?1.4:-2.35),d=h*(nova?.35+.7*u:1.12-.64*u)
+   trail.push([Math.sin(a)*d,-Math.cos(a)*d])
+  }
+  filament(trail,nova?3:5,col,nova?'#ffdda6':'#e9d3ff')
+  if(nova)halo(...trail.at(-1),h*.11,h*.11,'#fff7c4',.94)
+  return
+ }
+ const fill=g.createLinearGradient(0,0,0,-h)
+ fill.addColorStop(.22,col+'08');fill.addColorStop(.73,col+'8b')
+ fill.addColorStop(1,id===11?'#ffdf74':'#ffffed')
+ g.fillStyle=fill;g.strokeStyle=col
+ g.scale(h,h);g.lineWidth=1.6/h
+ g.rotate(sway*.065)
+ g.beginPath();g.moveTo(0,-.33)
+ if(id===10){ // Pinion
+  g.bezierCurveTo(-.22,-.54,-.07,-.89,.27,-1.12)
+  g.lineTo(.15,-.82);g.lineTo(.065,-.75);g.lineTo(.14,-.77)
+  g.quadraticCurveTo(.09,-.53,0,-.33)
+ }else if(id===11){ // Furnace vents
+  g.lineTo(-.18,-.74);g.lineTo(-.18,-.93);g.lineTo(0,-1.13)
+  g.lineTo(.18,-.93);g.lineTo(.18,-.74)
+ }else if(id===12){ // Hooked foreblade
+  g.quadraticCurveTo(-.04,-.94,.57,-1.04)
+  g.quadraticCurveTo(.14,-.75,.13,-.41)
+ }else if(id===13){ // Crown
+  g.lineTo(-.07,-.76);g.lineTo(0,i%2?-.93:-1.16);g.lineTo(.07,-.76)
+ }else if(id===14){ // Paired fangs
+  g.bezierCurveTo(-.32,-.63,.23,-.71,0,-1.14)
+  g.bezierCurveTo(.46,-.71,-.09,-.54,0,-.33)
+ }else if(id===15){ // Broad, swept horns
+  g.bezierCurveTo(-.57,-.51,-.48,-1.12,-.16,-1.23)
+  g.bezierCurveTo(-.37,-.83,.17,-.7,.24,-.38)
+ }else{ // Barbed leaf
+  g.lineTo(-.13,-.54);g.lineTo(-.08,-.56);g.lineTo(-.18,-.81)
+  g.lineTo(-.09,-.76);g.lineTo(.055,-1.12)
+  g.lineTo(.13,-.68);g.lineTo(.2,-.74);g.lineTo(.08,-.49)
+ }
+ g.closePath();g.fill();g.stroke()
+ g.beginPath();g.moveTo(0,-.35);g.lineTo(id===10?.11:0,-.8)
+ g.strokeStyle='#fffbe3ab';g.stroke()
+}
+
 function emblem(id,age,r,col){
  g.save()
  halo(0,0,r*1.55,r*1.55,col,.59)
  g.strokeStyle=col;g.fillStyle=col;g.lineWidth=2
- let petals=[9,13,8,12,7,12,6,3,24,10][id]
+ let petals=[9,13,8,12,7,12,6,3,24,10,5,8,6,18,11,4,16,7,15,21][id]
  for(let i=0;i<petals;i++){
   g.save()
-  g.rotate(i*2*Math.PI/petals+age*(id===5?.35:id===9?-2.6:1.3))
+  g.rotate(i*2*Math.PI/petals+age*(id===5||id===13?.35:id===9||id===17?-2.6:1.3))
   let h=r*(1+.08*Math.sin(age*9+i*5))
-  if(id===4){
+  if(id>=10){
+   signatureSpoke(id,i,h,age,col)
+  }else if(id===4){
    let pts=[]
    for(let j=0;j<=19;j++){
     let a=j/19
@@ -450,6 +509,12 @@ function emblem(id,age,r,col){
    g.closePath();g.fill();g.stroke()
   }
   g.restore()
+ }
+ if(id===13||id===11){
+  g.lineWidth=2;g.strokeStyle='#fff7c4'
+  for(let band of [.35,.68,.72]){
+   g.beginPath();g.arc(0,0,r*band,0,2*Math.PI);g.stroke()
+  }
  }
  if([5,8,9,7].includes(id)){
   g.beginPath();g.arc(0,0,r*.47,0,6.29);g.fillStyle=id===5?'#ffcb36':'#080719';g.fill()
@@ -644,7 +709,7 @@ function gamepad(){
  else if(k==='j'||k==='p')navigate('next')
  else if(k==='l')navigate('back')
  else if(k==='u'&&screen==='select'&&(profile.records[hero]||eclipseAvailable()))navigate('skin')
- else if(screen==='select'&&(k==='s'||k==='k')){let modes=['arcade','duel','practice','local'];navigate(modes[(modes.indexOf(kind)+(k==='s'?1:2))%3])}
+ else if(screen==='select'&&(k==='s'||k==='k')){let modes=['arcade','duel','practice','local'];navigate(modes[(modes.indexOf(kind)+(k==='s'?1:modes.length-1))%modes.length])}
  }else if(book.open){if(['m','l','p'].includes(k))toggleBook()}
  else if(k==='m')toggleBook()
  else if(k==='p')pause()
@@ -670,6 +735,21 @@ expansionFaces.src='data:image/webp;base64,NEWFACES'
 for(let src of ['data:image/webp;base64,FIGHTER0','data:image/webp;base64,FIGHTER1','data:image/webp;base64,FIGHTER2','data:image/webp;base64,FIGHTER3','data:image/webp;base64,FIGHTER4','data:image/webp;base64,FIGHTER5']){
  let image=new Image;image.src=src;extraSheets.push(image);extraDraw.push(surface())
 }
+function texture(src){const im=new Image;im.src=src;return im}
+const divisionFaces=['data:image/webp;base64,FACEBOARD_A','data:image/webp;base64,FACEBOARD_B'].map(texture)
+// These 16-pose sheets already have transparent backgrounds and aligned feet.
+const combatSheets=[
+ 'data:image/webp;base64,POSE_KITE',
+ 'data:image/webp;base64,POSE_ANVIL',
+ 'data:image/webp;base64,POSE_MANTIS',
+ 'data:image/webp;base64,POSE_HALO',
+ 'data:image/webp;base64,POSE_COBRA',
+ 'data:image/webp;base64,POSE_BISON',
+ 'data:image/webp;base64,POSE_NOVA',
+ 'data:image/webp;base64,POSE_WRAITH',
+ 'data:image/webp;base64,POSE_THORN',
+ 'data:image/webp;base64,POSE_VOLT'
+].map(texture)
 const roster=[
  {name:'GALE',color:'#82faff',role:'DASH SPECIALIST',trait:'Dash recharges 35% faster',speed:1},
  {name:'CINDER',color:'#ff986e',role:'BRAWLER',trait:'Heavy finishers deal 3 extra damage',speed:.95},
@@ -680,9 +760,29 @@ const roster=[
  {name:'RIME',color:'#99eaff',role:'FROST STRIKER',trait:'High kicks deal 2 extra damage',speed:1.12},
  {name:'RONIN',color:'#ff595e',role:'ONI DUELIST',trait:'First jab and low strike have extra reach',speed:1.04},
  {name:'SOL',color:'#ffdf78',role:'SUN PRIESTESS',trait:'Charges Super 25% faster on attack',speed:1.03},
- {name:'ABYSS',color:'#cc91ff',role:'TIDAL BEAST',trait:'Low strikes deal 2 extra damage',speed:.89}
+ {name:'ABYSS',color:'#cc91ff',role:'TIDAL BEAST',trait:'Low strikes deal 2 extra damage',speed:.89},
+ {name:'KITE',color:'#64ffd8',role:'WING RUNNER',trait:'Higher jumps and stronger aerial kicks',speed:1.16,jump:1040},
+ {name:'ANVIL',color:'#ffac72',role:'FORGE MASTER',trait:'Shrugs off two damage from heavy blows',speed:0.78,jump:830},
+ {name:'MANTIS',color:'#c7ff58',role:'BLADE DANCER',trait:'Faster recovery from missed kicks',speed:1.13,jump:970},
+ {name:'HALO',color:'#ffffb1',role:'ORACLE',trait:'A timed parry restores health',speed:0.98,jump:930},
+ {name:'COBRA',color:'#ff86c4',role:'COIL FIGHTER',trait:'Longer low lunge and faster low startup',speed:1.08,jump:960},
+ {name:'BISON',color:'#ff6858',role:'SIEGE ENGINE',trait:'Guarded hits move you half as far',speed:0.82,jump:860},
+ {name:'NOVA',color:'#81bbff',role:'STAR PILOT',trait:'Gains extra Super when hurt',speed:1.06,jump:990},
+ {name:'WRAITH',color:'#b793ff',role:'PHASE WALKER',trait:'Dash stays invulnerable through recovery',speed:1.11,jump:980},
+ {name:'THORN',color:'#a2ff95',role:'BRIAR KNIGHT',trait:'First jab punishes guarding with chip damage',speed:0.94,jump:895},
+ {name:'VOLT',color:'#fff371',role:'ARC RACER',trait:'Successful jabs reset dash cooldown',speed:1.19,jump:945}
 ]
 /*CIRCUIT*/
+addFinishers(10,'WING SHEAR','SKY CATHEDRAL',[13, 3, 13, 4, 3])
+addFinishers(11,'PILE DRIVER','MOLTEN CORE',[4, 13])
+addFinishers(12,'SCISSOR LOCK','JADE EXECUTION',[13, 13, 3, 4])
+addFinishers(13,'LIGHT WHEEL','CROWN OF DAWN',[3, 4, 13])
+addFinishers(14,'FANG RUSH','VENOM CASCADE',[4, 13, 4, 3, 4])
+addFinishers(15,'STAMPEDE','REDLINE IMPACT',[3, 3])
+addFinishers(16,'ION TRAIL','BLUE SUPERNOVA',[3, 13, 3, 13])
+addFinishers(17,'VOID STEP','NIGHT PROCESSION',[13, 4, 3, 3, 13])
+addFinishers(18,'BRAMBLE BREAK','EMERALD RUIN',[4, 3, 4, 13])
+addFinishers(19,'ARC REACTOR','THUNDER CIRCUIT',[3, 13, 4, 13, 3, 4])
 const skills=makeTechniques()
 const eclipseId=roster.findIndex(r=>r.name==='ABYSS')
 function eclipseAvailable(){return hero===eclipseId&&profile.eclipse}
@@ -695,9 +795,10 @@ function boss(){return kind==='arcade'&&level===3}
 function enemyName(){return boss()&&alternate?'ECLIPSE':boss()?'ECHO '+roster[rival].name:roster[rival].name}
 function ladder(){
  if(alternate){
-  const path=[3,5,9,7].map(offset=>(hero+offset)%roster.length)
+  const path=[13,5,9,7].map(offset=>(hero+offset)%roster.length)
   return path.filter(id=>id!==eclipseId).slice(0,3).concat(eclipseId)
  }
+ if(hero>=10)return [(hero+3)%roster.length,(hero+7)%roster.length,hero-10,hero]
  // The same hero always gets the same route, including on resume.
  return [[2,4,5],[4,6,8],[0,5,9],[6,7,4],[1,6,9],[4,3,8],[7,2,5],[9,0,3],[5,1,7],[8,2,4]][hero].concat(hero)
 }
@@ -710,8 +811,7 @@ function arenaArt(ctx,n){
 function portraits(){
  for(let i=0;i<roster.length;i++){
  let p=surface();p.width=312;p.height=300;let ctx=p.getContext('2d')
- if(i>=4)ctx.drawImage(expansionFaces,4+(i-4)%3*512,4+Math.floor((i-4)/3)*512,504,504,0,0,312,300)
- else ctx.drawImage(faces,i%2*627+4,(i>>1)*627+4,619,619,0,0,312,300)
+ paintFace(ctx,i,0,0,312,300)
  roster[i].img=p.toDataURL("image/webp",.92);if(i>=4)continue
  ctx.clearRect(0,0,312,300);ctx.scale(312/1280,300/720);arenaArt(ctx,i)
  roster[i].zone=p.toDataURL('image/jpeg',.9)
@@ -866,7 +966,7 @@ handheld.addEventListener('change',updateUtilityLabels)
 function clearMotion(){history=[];pending=null}
 function dash(dir){
  if(P.down||P.stun||P.a||P.y||P.dash>0||dashCD>0||chainMove)return
- P.dash=.158;P.inv=.133;P.speed=0;dashCD=hero===0?.468:.72;P.dir=dir;mix?.play('dash',.46,1,(P.x-640)/1100)
+ P.dash=.158;P.inv=hero===17?.17:.133;P.speed=0;dashCD=hero===0?.468:.72;P.dir=dir;mix?.play('dash',.46,1,(P.x-640)/1100)
 }
 function enqueue(k){if(queue.length<2)queue.push({k,ttl:.46})}
 function flushInput(now){
@@ -912,7 +1012,7 @@ function press(k){
  if(k==='duck')return
  readInput(k,nowInput())
  if(k==='k'){queue=[];parry=hero===5?.205:.16}
- if(k==='w'&&!keys.k&&P.dash<=0&&!P.stun&&!P.down&&!P.a&&!P.y&&!chainMove){P.vy=920;spray(P.x,floor,25,ice)}
+ if(k==='w'&&!keys.k&&P.dash<=0&&!P.stun&&!P.down&&!P.a&&!P.y&&!chainMove){P.vy=roster[hero].jump||920;spray(P.x,floor,25,ice)}
  if(k==='s')dash(keys.a?-1:keys.d?1:P.d)
 }
 function launchCommand(cmd,n=0){
@@ -1047,7 +1147,7 @@ const moves={
 }
 for(let cmd of [...commands,...arts,...ascents,...skills.flat()])cmd.steps.forEach((m,i)=>moves[cmd.code.repeat(i+1)]=[...m,cmd.name])
 function attack(f,id,counter=false){
- let m=moves[id];f.guard=false;f.speed=f.run=0;f.a={id,m,t:0,wind:counter?.49:m[2]*(f.id===2?.88:1),done:false,counter}
+ let m=moves[id];f.guard=false;f.speed=f.run=0;f.a={id,m,t:0,wind:counter?.49:m[2]*(f.id===2?.88:f.id===14&&id==="u"?.76:1),done:false,counter}
  if(f===P&&id.startsWith('jjl')&&id.length>3)f.vy=E.vy
  if(f===E&&counter)label('COUNTER   /   GUARD')
 }
@@ -1056,6 +1156,8 @@ function impact(f,o,a){
  let link=a.cmd?a.index<a.cmd.steps.length-1:['j','jj','u','jjl','jjlj'].includes(a.id)
  if(f.id===1&&lift&&!link)dmg+=3
  if(!a.cmd&&((f.id===6&&pose===13)||(f.id===9&&pose===4)))dmg+=2
+ if(f.id===10&&a.id==='fly')dmg+=3
+ if(o.id===11&&lift)dmg=Math.max(1,dmg-2)
  if(o.eclipse&&o.hp>65&&dmg>1)dmg--
  if(o.id===3)dmg=Math.round(dmg*.87)
  if(f===E&&kind==='arcade')dmg=Math.round(dmg*[.72,.87,1,1.14][level])
@@ -1066,18 +1168,19 @@ function impact(f,o,a){
  rings.push({x,y,l:.22,col:block?ice:heavy?'#ffba46':'#fff4c6'})
  spray(x,y,heavy?74:36,block?ice:'#ffb54c',true)
  mix?.hit(f,o,a,block,perfect,heavy,link)
- if(perfect){if(versus()){
+ if(perfect){if(o.id===13)o.hp=Math.min(100,o.hp+5);if(versus()){
    other.power=Math.min(100,other.power+30);if(!other.usedAscent)other.ascent=Math.min(100,other.ascent+(o.id===5?32:23))
    chainMove=null;queue=[];route=''
   }else{charge(hero===5?32:23);power=Math.min(100,power+30)}f.stun=.73;f.a=null;f.v=-f.d*400;label('PERFECT PARRY');cut=.24;return}
- if(block){if(a.cmd?.super)pulse=.25;if(a.cmd?.ultimate){pulse=.25;label('ASCENSION BLOCKED')}if(f===P){route='';queue=[];if(!o.a){
+ if(block){if(f.id===18&&a.id==='j')o.hp=Math.max(1,o.hp-2);if(a.cmd?.super)pulse=.25;if(a.cmd?.ultimate){pulse=.25;label('ASCENSION BLOCKED')}if(f===P){route='';queue=[];if(!o.a){
  ai=Math.min(ai,.115)
  if(o.brain.cover>0){o.brain.cover=0;o.brain.punish=true}
- }}if(!o.a)o.v=f.d*480;return}
+ }}if(!o.a)o.v=f.d*(o.id===15?240:480);return}
+ if(f===P&&f.id===19&&a.id==='j')dashCD=0
  if(f===P&&!a.cmd?.super)charge((Math.min(o.hp,dmg)*.84+1.6)*(hero===4?1.2:1))
- if(!a.cmd?.super)power=Math.min(100,power+(f===P?dmg*(hero===8?1.6875:1.35):dmg))
+ if(!a.cmd?.super)power=Math.min(100,power+(f===P?dmg*(hero===8?1.6875:1.35):dmg*(hero===16?1.5:1)))
  if(a.cmd?.super){spray(x,y,50,roster[f.id].color,true);cut=.23}
- if(versus()){interruptSeat();if(!a.cmd?.super)other.power=Math.min(100,other.power+dmg)}
+ if(versus()){interruptSeat();if(!a.cmd?.super)other.power=Math.min(100,other.power+dmg*(o.id===16?1.5:1))}
  if(o===E){o.brain.cover=0;o.brain.punish=false}
  o.crouched=false;o.speed=0;o.hp=Math.max(practice?1:0,o.hp-dmg);o.stun=heavy?.48:.36;o.a=null;o.guard=false;o.pose=6;o.v=f.d*push
  if(f===P){
@@ -1232,7 +1335,7 @@ function update(f,o,dt){
  let travel=f.speed*dt
  if(travel*f.d>0)travel=f.d*Math.min(Math.abs(travel),Math.max(0,dist-101))
  f.x+=travel;f.stride+=Math.abs(travel)/29;f.run=Math.abs(travel/dt)>65
- f.pose=f.guard?7:f.y?(f.vy>420?1:f.vy>-420?19:2):f.land>.052?2:f.land?16:f.run?(f.id<4?[25,8,26,9,27,10,11,24][Math.floor(f.stride)%8]:[8,9,10,1][Math.floor(f.stride*.65)%4]):0
+ f.pose=f.guard?7:f.y?(f.vy>420?1:f.vy>-420?19:2):f.land>.052?2:f.land?16:f.run?(f.id<4?[25,8,26,9,27,10,11,24][Math.floor(f.stride)%8]:f.id>=10?8+Math.floor(f.stride*.5)%4:[8,9,10,1][Math.floor(f.stride*.65)%4]):0
  if(f.run&&!f.y&&Math.floor(f.stride/4)!==f.foot){
   f.foot=Math.floor(f.stride/4);mix?.play('step',.136,f.id===3?.7:1,(f.x-640)/1250)
  }
@@ -1243,7 +1346,7 @@ function update(f,o,dt){
  f.pose=attackFrame(f,a,u)
  if(u>=-.079&&u<.072){
  if(!a.swoosh){a.swoosh=true;mix?.play('swing'+(a.m[0]%3),.32,a.m[0]===3?1.21:.93,(f.x-640)/1270)}
- let reach=a.cmd?.super?740:a.cmd?530:f===E?370:a.id==='j'?(hero===7?222:160):a.id==='u'?(f.id===7?305:240):315
+ let reach=a.cmd?.super?740:a.cmd?530:f===E?370:a.id==='j'?(hero===7?222:160):a.id==='u'?(f.id===14?355:f.id===7?305:240):315
  let step=Math.min(Math.max(0,dist-108),reach-(a.travel||0),dt*reach*9.7)
  a.travel=(a.travel||0)+step
  if(step>0){if(step>12){trail(f);wake(f,f.d)}f.x+=step*f.d;if(!f.y)spray(f.x-70*f.d,floor,2,ice)}
@@ -1253,7 +1356,7 @@ function update(f,o,dt){
  // A connected strike can flow into a valid follow-up. A miss still pays full recovery.
  let cancel=f===P&&a.done&&((chainMove&&u>=Math.max(.058,a.m[3]*.74))||
    (!a.cmd&&route===a.id&&queue.length&&moves[route+queue[0].k]&&u>=(a.id==='jjl'?.108:.078)))
- if(cancel||u>a.m[3]){f.a=null;if(!a.done&&f===P){route='';if(a.cmd?.super){pulse=.24;label('MISSED')}}}
+ if(cancel||u>a.m[3]*(f.id===12&&!a.done&&a.m[0]===13?.54:1)){f.a=null;if(!a.done&&f===P){route='';if(a.cmd?.super){pulse=.24;label('MISSED')}}}
 }
 function step(dt){
  if(!practice&&!screen&&!replaying&&(mode==='fight'||mode==='ko')&&(recordTime-=dt)<=0){
@@ -1309,7 +1412,7 @@ function words(s,x,y,size,color='#fff',align='center'){
  g.font='italic 1000 '+size+'px Arial,sans-serif';g.textAlign=align;g.fillStyle=color;g.shadowColor='#031328';g.shadowBlur=8;g.fillText(s,x,y);g.shadowBlur=0
 }
 function drawF(f,alpha=1){
- if(mode==='ko'&&f.hp>0&&delay<1.55)f={...f,pose:[5,7,3,1,5,7,3,5,7,3][f.id]}
+ if(mode==='ko'&&f.hp>0&&delay<1.55)f={...f,pose:[5,7,3,1,5,7,3,5,7,3,5,7,3,5,7,3,5,7,3,5][f.id]}
  let i=f.pose%8+(f.id%2?8:0),newPose=f.pose>=8
  let sy=f.id>=2?(newPose?[294,291,293,274,542,605,554,605,921,921,921,901,1173,1236,1186,1238]:[292,288,293,291,604,608,610,607,917,920,921,916,1250,1249,1249,1251])[i]:(newPose?[294,291,293,271,548,606,552,604,921,919,921,895,1175,1234,1184,1233]:[288,282,290,287,600,607,608,606,917,918,921,918,1247,1241,1246,1248])[i],top=[0,310,622,925][i>>2],h=sy-top,s=.665
  g.save();g.translate(f.x,floor-f.y);g.scale(f.d,1);g.globalAlpha=alpha
@@ -1331,16 +1434,23 @@ function drawF(f,alpha=1){
   if(style===4){g.translate(side*peak*21,-peak*9);g.rotate(side*peak*.2)}
  }
  if(!reduced){
-  if(!f.run&&!f.a&&!f.y&&!f.down&&!f.stun)g.translate(0,Math.sin(t*(3+f.id*.31)+f.id)*(2+f.id%3))
-  if(f.a&&f.a.t<f.a.wind)g.rotate(-(.055+f.id*.007)*Math.sin(Math.PI*f.a.t/f.a.wind))
-  if(f.run)g.rotate(.018+f.id*.009)
+  if(!f.run&&!f.a&&!f.y&&!f.down&&!f.stun)g.translate(0,Math.sin(t*(3+(f.id%10)*.31)+f.id)*(2+f.id%3))
+  if(f.a&&f.a.t<f.a.wind)g.rotate(-(.055+(f.id%10)*.007)*Math.sin(Math.PI*f.a.t/f.a.wind))
+  if(f.run)g.rotate(.018+(f.id%10)*.009)
  }
  if(f.pose===6)g.rotate(-.095*clamp(f.stun/.36,0,1))
  let x= [152,157,157,143,143,140,165,152][f.pose]||151
  if(f.eclipse&&alpha===1&&!reduced){g.save();g.translate(0,-109);emblem(eclipseId,t,99,'#ff527f');g.restore()}
  if(f.echo)g.filter='hue-rotate(150deg) invert(.13) saturate(1.6)'
- if(f.id>=4){
-  let pose=f.pose<16?f.pose:[8,2,8,1,8,1,13,8,9,8,11,10][f.pose-16]
+ const pose=f.pose<16?f.pose:[8,2,8,1,8,1,13,8,9,8,11,10][f.pose-16]
+ if(f.id>=10){
+  const sheet=f.id-10,scale=[.665,.72,.66,.67,.655,.73,.665,.68,.695,.655][sheet]
+  // Contact frames reach past the center of the stance. The baseline
+  // is five pixels above the bottom of each 320px cell.
+  const offset=pose===13?22:pose===3||pose===4?12:pose===12?17:0
+  const lift=pose===14?20:pose===9?7:0
+  g.drawImage(combatSheets[sheet],pose%4*320,(pose>>2)*320,320,320,offset-160*scale,-315*scale-lift,320*scale,320*scale)
+ }else if(f.id>=4){
   let row=pose>>2,col=pose%4
   let borders=[[0,313,627,939,1254],[0,310,619,940,1254],[0,303,623,939,1254],[0,309,612,930,1254]][row]
   let top=[0,304,622,932][row],bottom=[[289,608,915,1233],[290,606,912,1234],[298,609,922,1235],[292,607,921,1236],[289,609,915,1235],[295,614,922,1242]][f.id-4][row]
@@ -1502,7 +1612,7 @@ function keySheet(source,dest){
  for(let i=0;i<p.length;i+=4){let k=p[i+1]-Math.max(p[i],p[i+2]);if(k>24){p[i+3]=255-Math.min(255,(k-24)*1.6);p[i+1]-=k}}
  a.putImageData(im,0,0)
 }
-Promise.all([faces,atlas,extra,bg,foundry,artA,artB,scenery,links,footwork,sprint,expansionFaces,...extraSheets].map(i=>i.decode())).then(()=>{
+Promise.all([faces,atlas,extra,bg,foundry,artA,artB,scenery,links,footwork,sprint,expansionFaces,...extraSheets,...divisionFaces,...combatSheets].map(i=>i.decode())).then(()=>{
  extraSheets.forEach((im,i)=>keySheet(im,extraDraw[i]));keySheet(footwork,kicks);keySheet(sprint,strides);keySheet(links,transitions);keySheet(atlas,atlasCanvas);keySheet(extra,second);keySheet(artA,newA);keySheet(artB,newB);portraits();uiReady=true;show("select");requestAnimationFrame(loop)
 })
 </script></body></html>

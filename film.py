@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 import subprocess as sp,base64,sys,json
 from pathlib import Path
 audio_only='--audio' in sys.argv
-fps=60;frames=1200
+fps=60;frames=1800
 with sync_playwright() as q:
  b=q.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  p=b.new_page()
@@ -25,20 +25,18 @@ with sync_playwright() as q:
  nowInput=()=>tm*1000
  window.events=[]
  window.frame=i=>{
- let scene=i<330?0:i<600?1:i<900?2:3
- let n=i-[0,330,600,900][scene]
+ let scene=i<330?0:i<600?1:i<900?2:i<1200?3:i<1500?4:5
+ let n=i-[0,330,600,900,1200,1500][scene]
  if(!n){
- mix.stop();clearKeys();kind='duel';hero=[0,3,4,5][scene];rival=[1,6,7,9][scene];arena=[0,1,2,3][scene]
+ mix.stop();clearKeys();kind='duel';hero=[10,15,12,13,17,19][scene];rival=[7,16,18,11,6,14][scene];arena=[0,1,2,3,0,3][scene]
  screen='';lobby.hidden=true;mode='fight';practice=false;round=1;wins=[0,0];best=0;reset()
- intro=scene===0?1.72:0;life=0;P.x=[262,352,331,328][scene];E.x=[886,910,882,930][scene]
- ai=[.96,1.5,1.4,1.6][scene];power=100;ascent=scene>=2?100:0
- if(scene===3){E.hp=E.lag=52;wins=[1,0]}
+ intro=scene===0?1.72:0;life=0;P.x=[262,352,331,301,331,328][scene];E.x=[886,910,882,880,878,930][scene]
+ ai=[.96,1.5,1.4,1.4,1.5,1.6][scene];power=100;ascent=scene>=2?100:0
+ if(scene===5){E.hp=E.lag=52;wins=[1,0]}
  mix.roundStart()
  }
- if(scene===0&&E.a?.counter&&E.a.wind-E.a.t<.093)press('k')
- let seq=[{109:'s',124:'j',137:'j',150:'l',163:'j',176:'l'},{20:'i'},{31:'o'},{29:'o'}][scene]
- if(scene===1&&E.a?.counter&&E.a.wind-E.a.t<.09)press('k')
- if(scene===2&&E.a?.counter&&E.a.wind-E.a.t<.09)press('k')
+ if(scene<=2&&E.a?.counter&&E.a.wind-E.a.t<(scene===0?.093:.09))press('k')
+ let seq=[{109:'s',124:'j',137:'j',150:'l',163:'j',176:'l'},{20:'i'},{31:'o'},{32:'i'},{25:'o'},{29:'o'}][scene]
  for(let k of seq[n]||''){press(k);release(k)}
  for(let j=0;j<2;j++){
  let hp=E.hp,was=burst
@@ -72,4 +70,4 @@ with sync_playwright() as q:
    }""",i)
    f.write(base64.b64decode(data))
 if not audio_only:
- sp.run(['ffmpeg','-loglevel','error','-y','-i','picture.mp4','-f','f32le','-ar','48000','-ac','2','-i','mix.f32','-c:v','copy','-af','afade=t=out:st=19.6:d=0.4','-c:a','aac','-b:a','224k','-movflags','+faststart','Resonance-gameplay.mp4'],check=True)
+ sp.run(['ffmpeg','-loglevel','error','-y','-i','picture.mp4','-f','f32le','-ar','48000','-ac','2','-i','mix.f32','-c:v','copy','-af','afade=t=out:st=29.6:d=0.4','-c:a','aac','-b:a','224k','-movflags','+faststart','Circuit-gameplay.mp4'],check=True)
