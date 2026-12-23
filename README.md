@@ -19,19 +19,19 @@ Build with Python 3.9 or newer using `python3 build.py`. Open Rainfall-Resonance
 | Move | A / D or arrows | Left stick or D-pad | Arrows |
 | Jump | W or up | Y | Jump |
 | Dash | S, Shift or double-tap | RB | Dash |
-| Strike | J or Space | A | Strike |
-| Low | K | X | Low |
-| High kick | L | B | High |
-| Guard or parry | U | LB | Guard |
-| Super | N | RT | Super |
-| Ascension | I | Right stick click (R3) | Ascend |
+| Strike | U or Space | A | Strike |
+| Low | I | X | Low |
+| High kick | O | B | High |
+| Guard or parry | J | LB | Guard |
+| Super | K | RT | Super |
+| Ascension | L | Right stick click (R3) | Ascend |
 | Move list | M | View | Moves |
 | Pause | P or Escape | Start | Pause |
 | Reset practice | R | LT | Reset |
 
 Press a controller button to connect. LB and RB select a mode, left and right cycle fighters, A confirms and B goes back. X toggles an unlocked alternate color. In practice use D-pad down to change arena. While paused A resumes, B quits, X toggles music and Y toggles reduced motion. Losing the active pad pauses a match.
 
-Tap left, right, right then K + L for Tempest. Tap right, left, right then K + J for Undertow. Press the pair within 150 ms, or slide your thumb between adjacent attack buttons. Try J J L J L for Skyfall. Tap each button near the previous impact.
+Tap left, right, right then I + O for Tempest. Tap right, left, right then I + U for Undertow. Press the pair within 150 ms, or slide your thumb between adjacent attack buttons. Try U U O U O for Skyfall. Tap each button near the previous impact.
 
 ## Two meters
 

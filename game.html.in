@@ -133,21 +133,21 @@ main nav{pointer-events:none}main nav button{pointer-events:auto}main #audio,mai
 <header>GALE &nbsp; / &nbsp; MOVE LIST <button id=close>CLOSE ×</button></header>
 <section>
 <article><h3>Signature combos</h3><div id=powerName></div>
-<div>Tempest <strong>← → → &nbsp; K + L</strong></div>
-<div>Undertow <strong>→ ← → &nbsp; K + J</strong></div>
-<p>Tap directions, then press both attacks together or slide between them within 150 ms. Hits and parries charge your special. Press N at full charge.</p>
+<div>Tempest <strong>← → → &nbsp; I + O</strong></div>
+<div>Undertow <strong>→ ← → &nbsp; I + U</strong></div>
+<p>Tap directions, then press both attacks together or slide between them within 150 ms. Hits and parries charge your special. Press K at full charge.</p>
 <h3 id=finisher></h3><p class=tip>Fill Ascension with regular hits and timed parries. Charge carries between rounds. Use once per match, in range and on the ground. A block or miss spends it.</p><h3>Movement</h3>
 <div>Dash <strong>← ← &nbsp; or &nbsp; → →</strong></div>
 <div>Move / jump <strong>A D / W</strong></div>
-<div>Guard / timed parry <strong>U</strong></div>
+<div>Guard / timed parry <strong>J</strong></div>
 </article>
 <article><h3>Hit chains</h3>
-<div>Rush <strong>J J J</strong></div>
-<div>Break <strong>J L</strong></div>
-<div>Low to high <strong>K L</strong></div>
-<div>Dive <strong>J J L L</strong></div>
-<div>Skyfall <strong>J J L J L</strong></div>
-<p>J or Space strikes, K strikes low and L kicks high. Tap each attack as the previous hit lands.</p>
+<div>Rush <strong>U U U</strong></div>
+<div>Break <strong>U O</strong></div>
+<div>Low to high <strong>I O</strong></div>
+<div>Dive <strong>U U O O</strong></div>
+<div>Skyfall <strong>U U O U O</strong></div>
+<p>U or Space strikes, I strikes low and O kicks high. Tap each attack as the previous hit lands.</p>
 <p>Gamepad A strikes, X hits low, B kicks and Y jumps. LB guards, RB dashes and RT triggers Super and R3 triggers Ascension. LT resets practice. D-pad down changes the practice arena.</p>
 </article>
 </section>
@@ -318,9 +318,9 @@ function splash(){
 function powerHUD(){
  let full=power>=100,col=roster[hero].color
  rect(152,94,182,8,'#09132a');rect(152,94,1.82*power,8,col)
- words((padOnline?'RT':handheld.matches?'SUPER ':'N')+(handheld.matches&&!padOnline?' ':'   /   SUPER   ')+(full?'READY':Math.floor(power)+'%'),152,123,14,full?col:'#fff','left')
+ words((padOnline?'RT':handheld.matches?'SUPER ':'K')+(handheld.matches&&!padOnline?' ':'   /   SUPER   ')+(full?'READY':Math.floor(power)+'%'),152,123,14,full?col:'#fff','left')
  buttons.i.classList.toggle('lit',full)
- let ready=ascent>=100,key=padOnline?'R3':handheld.matches?'ASCEND':'I'
+ let ready=ascent>=100,key=padOnline?'R3':handheld.matches?'ASCEND':'L'
  rect(348,94,180,8,'#09132a');rect(348,94,1.8*ascent,8,'#ffdc78')
  for(let i=1;i<4;i++)rect(348+45*i,94,2,8,'#040819')
  words(key+'  /  '+(handheld.matches&&!padOnline?'': 'ASCEND  ')+(ready?'READY':usedAscent?'USED':Math.floor(ascent)+'%'),348,123,14,ready?'#ffdf74':'white','left')
@@ -560,10 +560,11 @@ function finishPanel(){
  g.restore()
 }
 // Internal action IDs remain stable for saved combo scripts and input tests.
-const keyNames={j:'J',u:'K',l:'L',k:'U',i:'N',o:'I',a:'A',d:'D',s:'S',w:'W'}
+const keyNames={j:'U',u:'I',l:'O',k:'J',i:'K',o:'L',a:'A',d:'D',s:'S',w:'W'}
+const keyboardActions=Object.fromEntries(Object.entries(keyNames).map(([action,label])=>[label.toLowerCase(),action]))
 const handheld=matchMedia('(any-pointer:coarse), (max-width:760px)')
 function commandLabels(){
- let pair=padOnline?['X + B','X + A']:handheld.matches?['LOW + HIGH','LOW + STRIKE']:['K + L','K + J']
+ let pair=padOnline?['X + B','X + A']:handheld.matches?['LOW + HIGH','LOW + STRIKE']:['I + O','I + U']
  return pair
 }
 let padOnline=false
@@ -700,7 +701,7 @@ function ladderPage(){
  rival=ladder()[level];arena=stops[level];show('ladder')
 }
 function begin(){
- document.querySelector('#powerName').innerHTML=arts[hero].name+'<strong>N &nbsp; / &nbsp; FULL</strong>'
+ document.querySelector('#powerName').innerHTML=arts[hero].name+'<strong>K &nbsp; / &nbsp; FULL</strong>'
  screen='';lobby.hidden=true
  for(let b of [nav,guide,pauseBtn,audioBtn])b.hidden=false
  book.querySelector('header').firstChild.nodeValue=roster[hero].name+'   /   MOVE LIST '
@@ -845,14 +846,14 @@ function toggleBook(){
  if(mode==='ko')return
  priorMode=mode
  if(mode==='fight')pause()
- let labels=padOnline?['A','X','B','Y','LB','RT','◀ ▶']:handheld.matches?['Strike','Low','High','Jump','Guard','Super','← →']:['J','K','L','W','U','N','A D']
+ let labels=padOnline?['A','X','B','Y','LB','RT','◀ ▶']:handheld.matches?['Strike','Low','High','Jump','Guard','Super','← →']:['U','I','O','W','J','K','A D']
  let [strike,low,high,jump,guard,superKey,move]=labels
  let entries=[superKey+' / FULL','← → →　'+low+' + '+high,'→ ← →　'+low+' + '+strike,'← ←　 or　 → →',move+' / '+jump,guard,...['jjj','jl','ul','jjll','jjljl'].map(seq=>[...seq].map(k=>({j:strike,u:low,l:high})[k]).join(' '))]
  book.querySelectorAll('strong').forEach((el,i)=>el.textContent=entries[i])
- document.querySelector('#finisher').textContent=ascents[hero].name+'  /  '+(padOnline?'R3':handheld.matches?'ASCEND':'I')
+ document.querySelector('#finisher').textContent=ascents[hero].name+'  /  '+(padOnline?'R3':handheld.matches?'ASCEND':'L')
  let notes=book.querySelectorAll('p')
  notes[0].textContent='Tap directions, then press both attacks together within 150 ms. Hits and parries charge your super.'
- notes[2].textContent=padOnline?'Tap each attack as the previous hit lands.':handheld.matches?'Slide between adjacent attack buttons for a pair. Hold a direction with your other thumb.':'J or Space strikes, K strikes low and L kicks high. Tap each attack as the previous hit lands.'
+ notes[2].textContent=padOnline?'Tap each attack as the previous hit lands.':handheld.matches?'Slide between adjacent attack buttons for a pair. Hold a direction with your other thumb.':'U or Space strikes, I strikes low and O kicks high. Tap each attack as the previous hit lands.'
  book.showModal();book.scrollTop=0
 }
 book.oncancel=e=>{e.preventDefault();toggleBook()}
@@ -890,7 +891,7 @@ for(let [k,l] of Object.entries({a:'←',d:'→',w:'JUMP',s:'DASH',j:'STRIKE',u:
  b.onpointercancel=b.onpointerup=b.onlostpointercapture=e=>finger(e.pointerId,null)
  b.oncontextmenu=e=>e.preventDefault()
 }
-const key=e=>({ArrowLeft:'a',ArrowRight:'d',ArrowUp:'w',Shift:'s',' ':'j'}[e.key]||({k:'u',u:'k',i:'o',n:'i',o:''}[e.key.toLowerCase()]??e.key.toLowerCase()))
+const key=e=>({ArrowLeft:'a',ArrowRight:'d',ArrowUp:'w',Shift:'s',' ':'j'}[e.key]||(keyboardActions[e.key.toLowerCase()]??e.key.toLowerCase()))
 onkeydown=e=>{if(screen){menuKey(e);return}let k=key(e);if(e.ctrlKey||e.metaKey||e.altKey||!(buttons[k]||['escape','enter','p','m','r'].includes(k)))return;e.preventDefault();if(e.repeat)return;if(intro&&mode==='fight'&&k==='enter'){intro=0;return}if(k==='m'||(book.open&&k==='escape'))toggleBook();else if(book.open)return;else if(k==='r')retry.click();else if(k==='escape'||k==='p')pause();else if(k==='enter'||(mode==='over'&&k==='j'))start();else if(buttons[k])press(k)}
 onkeyup=e=>release(key(e));onblur=()=>{clearKeys();if(mode==='fight')pause()}
 function spray(x,y,n,col,hit=false){
@@ -1286,12 +1287,12 @@ function render(){
  else if(mode==='fight'&&life>0)words(call,640,176,call.length>20?27:36,call.startsWith('COUNTER')?'#ffbc87':ice)
  if(!intro&&mode==='fight'&&route&&route!=='fly'){
  let special=[...commands,...arts,...ascents].find(c=>route.startsWith(c.code))
- words(special?special.name:route.toUpperCase().split('').join('  '),68,151,30,ice,'left')
+ words(special?special.name:[...route].map(k=>keyNames[k]).join('  '),68,151,30,ice,'left')
  rect(68,162,132*clamp(windowLeft/.37,0,1),4,ice)
  }
  rect(0,593,1280,127,'#020917b0')
  powerHUD();if(practice&&mode==='fight'){
- const labels={a:'←',d:'→',w:'↑',lu:commandLabels()[0],ju:commandLabels()[1],...keyNames}
+ const labels={...keyNames,a:'←',d:'→',w:'↑',lu:commandLabels()[0],ju:commandLabels()[1]}
  words(history.map(e=>labels[e.k]||e.k.toUpperCase()).join('  ')||'INPUT HISTORY',65,211,22,ice,'left')
  words((confirmed?confirmed+'    /    ':'')+total+' DAMAGE',65,240,16,'white','left')
  }
@@ -1303,10 +1304,10 @@ function render(){
  }else if(padOnline){
  words('A A A   RUSH       A B   BREAK       A A B B   DIVE       A A B A B   SKYFALL',640,626,19,ice)
  }else{
- words('J J J    RUSH',267,626,18,route==='jjj'?ice:'#e0eaff')
- words('J L    BREAK',460,626,18,route==='jl'?ice:'#e0eaff')
- words('J J L L    DIVE',652,626,18,route==='jjll'?ice:'#e0eaff')
- words('J J L J L    SKYFALL',892,626,18,route==='jjljl'?ice:'#e0eaff')
+ words('U U U    RUSH',267,626,18,route==='jjj'?ice:'#e0eaff')
+ words('U O    BREAK',460,626,18,route==='jl'?ice:'#e0eaff')
+ words('U U O O    DIVE',652,626,18,route==='jjll'?ice:'#e0eaff')
+ words('U U O U O    SKYFALL',892,626,18,route==='jjljl'?ice:'#e0eaff')
 }
  if(mode==='fight')splash();else finishPanel()
 }

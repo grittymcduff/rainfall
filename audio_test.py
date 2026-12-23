@@ -32,7 +32,7 @@ with sync_playwright() as q:
  p.click('#pause');p.wait_for_function("sound.state==='suspended'")
  p.click('#music');p.click('#pause')
  ambient=level()
- p.keyboard.press('i');ascend=level()
+ p.keyboard.press('l');ascend=level()
  print({'music+ambience':playing,'muted':silence,'ambient':ambient,'ascension':ascend},flush=True)
  assert 0<=silence<.0001 and 0<ambient<playing and ambient<ascend<1
  print(p.evaluate("""async()=>{

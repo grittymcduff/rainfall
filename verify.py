@@ -8,12 +8,17 @@ with sync_playwright() as q:
  p.screenshot(path='select.png')
  p.evaluate("kind='practice';hero=4;rival=5;arena=2;begin();render()")
  p.screenshot(path='game.png')
- for k,v in [('j','j'),('Space','j'),('k','u'),('l','l'),('u','k'),('n','i'),('i','o')]:
+ for k,v in [('u','j'),('Space','j'),('i','u'),('o','l'),('j','k'),('k','i'),('l','o')]:
   p.evaluate("clearKeys();reset()")
   p.keyboard.down(k)
   assert p.evaluate(f'!!keys.{v}'),k
   p.keyboard.up(k)
-  if k in ['n','i']:assert p.evaluate('P.a.cmd.ultimate')==(True if k=='i' else None)
+  if k in ['k','l']:assert p.evaluate('!!P.a.cmd.ultimate')==(k=='l')
+ for seq,move in [('addio','TEMPEST'),('dadiu','UNDERTOW')]:
+  p.evaluate('clearKeys();reset();nowInput=()=>1000')
+  for key in seq:p.keyboard.press(key)
+  assert p.evaluate('confirmed')==move
+ p.evaluate('clearKeys();reset();nowInput=()=>performance.now()')
  print(p.evaluate("""()=>{
  let stats=[]
  for(let id=0;id<10;id++){
