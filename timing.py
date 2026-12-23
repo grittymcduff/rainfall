@@ -6,8 +6,8 @@ with sync_playwright() as q:
  p.set_content(open(sys.argv[1] if len(sys.argv)>1 else 'Rainfall-Resonance.html').read().replace('requestAnimationFrame(loop)','void 0'))
  p.wait_for_selector('[data-do=arcade]')
  print(p.evaluate("""()=>{let results={}
- for(let id=0;id<10;id++)for(let [seq,gap,spacing] of [['jjljl',220,26],['addul',700,8],['dadju',420,8],['ul',215,26],['s',700,8],['jjljl',220,36]]){
- screen='';clearKeys();hero=id;rival=(id+1)%10;mode='fight';practice=true;reset();P.x=250;E.x=P.x+gap
+ for(let id=0;id<20;id++)for(let [seq,gap,spacing] of [['jjljl',220,26],['addul',700,8],['dadju',420,8],['ul',215,26],['s',700,8],['jjljl',220,36]]){
+ screen='';clearKeys();hero=id;rival=(id+1)%20;mode='fight';practice=true;reset();P.x=250;E.x=P.x+gap
  let hits=[],height=0,poses=new Set(),tick=0,land=0,start=P.x
  nowInput=()=>tick*1000/120
  for(;tick<400;tick++){

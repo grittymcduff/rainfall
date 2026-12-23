@@ -1,8 +1,8 @@
 # Rainfall · Resonance
 
-A standalone browser fighter with ten playable characters, four arenas, arcade progression and stereo sound. Play with a keyboard, touchscreen or standard gamepad.
+A standalone browser fighter with twenty playable characters, four arenas, arcade progression and stereo sound. Play with a keyboard, touchscreen or standard gamepad.
 
-**[Play Rainfall](https://grittymcduff.github.io/rainfall/)** · **[Download the game](Rainfall-Resonance.html)** · **[Watch gameplay with sound](preview/Resonance-gameplay.mp4)**
+**[Play Rainfall](https://pixellabarcade.com/games/rainfall)** · **[Download the game](Rainfall-Resonance.html)** · **[Watch gameplay with sound](preview/Circuit-gameplay.mp4)**
 
 On GitHub, open the game file and choose **Download raw file**. Open the downloaded HTML in your browser. Start with Practice for unlimited Super and Ascension charge.
 
@@ -52,14 +52,38 @@ Super starts each round at 25%. Deal damage, take damage or parry to build it. A
 | Ronin | Red Moon | Scarlet Eclipse |
 | Sol | Sunburst | Solar Flare |
 | Abyss | Riptide | Event Horizon |
+| Kite | Wing Shear | Sky Cathedral |
+| Anvil | Pile Driver | Molten Core |
+| Mantis | Scissor Lock | Jade Execution |
+| Halo | Light Wheel | Crown of Dawn |
+| Cobra | Fang Rush | Venom Cascade |
+| Bison | Stampede | Redline Impact |
+| Nova | Ion Trail | Blue Supernova |
+| Wraith | Void Step | Night Procession |
+| Thorn | Bramble Break | Emerald Ruin |
+| Volt | Arc Reactor | Thunder Circuit |
 
-Arcade is best of three rounds. Each hero faces three rivals and their Echo. Win the ladder to unlock an alternate color. Progress uses browser storage under rainfall-ascension-v1. On first load the game reads any accessible rainfall-circuit-v1 progress at the same origin. Existing runs use the new opponent routes. Browser storage restrictions and file moves can prevent save migration.
+Each fighter also has three signature techniques. Tap ← ← →, → → ← or ← → ← followed by Strike + High within the chord window. Open Moves to see their names. The inputs are literal screen directions, including for player two.
+
+## Choose a mode
+
+- Arcade saves a checkpoint after each match on this device. Tap Path A before the first match to switch to Path B. Beat your Echo on A or defeat Eclipse on B. Both paths award the selected fighter’s alternate color. Path B also unlocks Wraith’s Eclipse form with opening armor. Choose Wraith and toggle his color to play the form outside versus.
+- Local VS supports two standard controllers or a shared keyboard. Player one moves with A/D, jumps with W and dashes with S. Player two uses arrows, numpad 456 for attacks, 123 for guard, Super and Ascension, and 0 for dash. Local play assigns the arrow keys to player two. Select both fighters before the match.
+- Practice has unlimited meters. Open Moves to program four looping dummy actions. Cues advance while the dummy can act.
+- More offers Survival (carry health and heal 18 per win), Time Attack, a rotating UTC Daily matchup and seven Combo Trials per fighter. Complete the trials for the Chain Master title. Arcade clears award Echo Breaker. Scores and unlocks use browser storage.
+- Replay shows the last match at 20 sampled frames per second. Highlight slows the final seconds. Replays reconstruct visuals and basic impact audio, and expire when a new match starts or you close the page.
+- On phones choose More → Touch Layout for size, transparency and position. Install from the arcade using a compatible browser’s app menu. Allow the first online load to finish before going offline. Storage eviction can remove the offline copy.
+
+## Local ranked prototype
+
+Online matchmaking stays off on the public site. For the loopback-only test server, use Node 24, run `python3 online/make_engine.py`, then `cd online && npm ci && npm start`. Open http://127.0.0.1:3067/ in two different browser profiles, choose fighters, then More → Ranked. Leaving during a match forfeits. The server pairs players in arrival order, re-simulates up to ten late ticks, broadcasts authoritative snapshots, and records Elo scores in local SQLite. Identities are browser-local. This prototype does not provide public accounts, regional queues or client prediction. Rebuild the engine after combat changes. Run `python3 online/check.py` from the root against a clean running test server.
 
 ## Source and verification
 
-Edit game.html.in and rebuild. Install Python Playwright and Chromium for testing. Scripts expect /usr/bin/chromium. The additional preview script requires FFmpeg.
+Edit game.html.in or the modules embedded by build.py and rebuild. Install Python Playwright and Chromium for testing. Scripts expect /usr/bin/chromium. The additional preview script requires FFmpeg.
 
-- verify.py checks keyboard mapping, ten Supers, ten Ascensions and charge persistence.
+- circuit_test.py covers the signature techniques, local versus, challenge modes, alternate boss and replay.
+- verify.py checks keyboard mapping, twenty Supers, twenty Ascensions and charge persistence.
 - timing.py checks hit counts, parries, spacing and command timing.
 - test.py exercises the arcade ladder, save and retry, settings and other modes.
 - devices.py uses simulated standard gamepad input and four emulated phone sizes.
@@ -76,4 +100,4 @@ The mix drops behind impacts and clears space for the Ascension call, the fighte
 
 Use mixer.js to change playback, scheduling and levels. The HTML build script embeds the ready-to-use assets in audio/. Regeneration is optional. Run python3 compose.py with NumPy, SciPy and FFmpeg with libmp3lame and Flite enabled to rebuild the deterministic effects, score and ambience, then python3 build.py. The processed announcer uses the local CMU Flite RMS synthetic voice. No remote audio service or streaming is required.
 
-Run python3 audio_test.py to check real-time output in Chromium, mute, music-only toggle, pause and offline peaks for ten Ascension signatures. Run python3 film.py --audio to render the scripted audio and event timeline without encoding video. Full film.py also produces the MP4 with stereo AAC. audio_test.py and film.py start short-lived loopback servers for the browser tests.
+Run python3 audio_test.py to check real-time output in Chromium, mute, music-only toggle, pause and offline peaks for twenty Ascension signatures. Run python3 film.py --audio to render the scripted audio and event timeline without encoding video. Full film.py also produces the MP4 with stereo AAC. audio_test.py and film.py start short-lived loopback servers for the browser tests.

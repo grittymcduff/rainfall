@@ -11,3 +11,7 @@ __pycache__/
 /*.mp4
 /*.f32
 /timeline.json
+
+online/node_modules/
+online/engine.js
+online/arena.sqlite*

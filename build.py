@@ -18,6 +18,8 @@ assets = {'NEWFACES': '0148', 'FIGHTER0': 'a1f1', 'FIGHTER1': '3888', 'FIGHTER2'
 }
 html = (root / "game.html.in").read_text(encoding="utf-8")
 import json
+for module in ("circuit","rig","versus","modes","network","polish"):
+    html = html.replace("/*"+module.upper()+"*/", (root / (module+".js")).read_text())
 audio = root / "audio"
 def encoded(path):
     return b64encode(path.read_bytes()).decode("ascii")

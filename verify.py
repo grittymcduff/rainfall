@@ -21,8 +21,8 @@ with sync_playwright() as q:
  p.evaluate('clearKeys();reset();nowInput=()=>performance.now()')
  print(p.evaluate("""()=>{
  let stats=[]
- for(let id=0;id<10;id++){
- hero=id;rival=(id+1)%10;arena=id%4;let row=[]
+ for(let id=0;id<20;id++){
+ hero=id;rival=(id+1)%20;arena=id%4;let row=[]
  for(let k of ['i','o']){
  clearKeys();reset();P.x=345;E.x=825;press(k);release(k)
  let hits=0

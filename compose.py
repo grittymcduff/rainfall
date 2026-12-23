@@ -105,6 +105,17 @@ for key,word in [('one','Round one'),('two','Round two'),('final','Final round')
  x=sig.resample(x,round(len(x)*min(1.08,(.76 if key=='ascend' else .88)*sr/len(x))))
  y=np.zeros(len(x)+sr//2);put(y,x,0);put(y,sig.resample(x,int(len(x)*1.23)),.012,.33)
  put(y,x,.138,.15);add(key,echo(y,.48,.36),1.12)
+# Character calls use a separate seed so the original backing tracks stay stable.
+state=rng.bit_generator.state
+calls=['Eye of the storm','Inferno','Star fracture','Earth shatter','Grid failure','Golden lotus','Absolute zero','Scarlet eclipse','Solar flare','Event horizon','Sky cathedral','Molten core','Jade execution','Crown of dawn','Venom cascade','Red line impact','Blue supernova','Night procession','Emerald ruin','Thunder circuit']
+for i,word in enumerate(calls):
+ voice=['rms','awb','slt','kal'][i%4]
+ raw=sp.check_output(['ffmpeg','-loglevel','error','-f','lavfi','-i',f'flite=text={word}:voice={voice}','-ar',str(sr),'-f','f32le','-'])
+ x=np.frombuffer(raw,'<f4');ix=np.where(abs(x)>.008)[0];x=x[max(ix[0]-400,0):ix[-1]+760]
+ x=sig.resample(np.tanh(norm(filt(x,90,7600))*2.6),int(sr*(.91+i%5*.044)))
+ y=np.zeros(len(x)+sr//3);put(y,x,0);put(y,sig.resample(x,int(len(x)*1.16)),.018,.43)
+ put(y,x,.136,.21);add('call'+str(i),echo(y,.41,.25),1.08)
+rng.bit_generator.state=state
 (out/'bank.json').write_text(json.dumps(bank))
 (out/'bank.pcm').write_bytes((np.concatenate(buffers)*32700).astype('<i2').tobytes())
 # 16-bar stereo scores. Wrap instrument tails across the seam.

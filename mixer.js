@@ -92,13 +92,13 @@ function makeMixer(ctx,clock=()=>ctx.currentTime){
  function duck(amount,hold){
   ramp(bed,amount,.009);ramp(bed,1,.085,hold)
  }
- function signature(id,x,v,rate=1,delay=0){play('id'+id,v,rate,(x-640)/1290,delay)}
+ function signature(id,x,v,rate=1,delay=0){play('id'+(id%10),v,rate*(id>=10?.68+id*.027:1),(x-640)/1290,delay);if(id>=10)play('id'+((id+3)%10),v*.6,rate*.74,(x-640)/1290,delay+.055)}
  function ability(ultimate){
   dramatic=true;ramp(bed,ultimate?.012:.18,.028)
   play(ultimate?'rise':'rush',.39)
   signature(hero,P.x,.32,.95)
   if(ultimate){
-   say('ascend',.085)
+   say('call'+hero,.05)
    play('dash',.25,1.12,.53,.71)
    play('dash',.19,1.32,-.53,.78)
   }
@@ -132,10 +132,10 @@ function makeMixer(ctx,clock=()=>ctx.currentTime){
  }
  function endRound(){
   dramatic=false;ramp(bed,.085,.04)
-  play('quake',.59,.74);if(finish==='K.O.')say('ko',.17)
+  play('quake',.59,.74);if(finish==='K.O.'||finish==='ASCENSION KO')say('ko',.17)
   if(Math.max(...wins)>=2&&P.hp!==E.hp)say(P.hp>E.hp?'win':'lose',1.25)
  }
- return {play,hit,tick,stop,roundStart,ability,releaseBurst,endRound,
+ return {menu:idx=>{if(current!==idx)startBeds(idx)},play,hit,tick,stop,roundStart,ability,releaseBurst,endRound,
   ready:()=>Promise.all(Object.keys(backing).map(load)),
   music:()=>ramp(score,music?.46:0),
   sound:()=>ramp(master,muted?0:.83),
